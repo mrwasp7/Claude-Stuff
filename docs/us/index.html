@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Until you're here</title>
+<meta name="claude:search" content="A shared countdown for two people in different cities, counting down to a flight landing. Both can see each other online, press and hold a heart together, send kisses and hugs, unlock timed love notes and build a shared to-do list. Warm cream page with purple and orange accents, made for phones.">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf6ef,#1a1512);--card:light-dark(#fffdf9,#241d19);--line:light-dark(#efe5d8,#382d26);
+  --ink:light-dark(#2b211b,#f4ece4);--soft:light-dark(#7d6e63,#b5a597);
+  --p:light-dark(#7a4cc2,#b48ef2);--o:light-dark(#ec7424,#ff9e57);
+  --pt:light-dark(#f1eafb,#2e2440);--ot:light-dark(#fdeee2,#3a281c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h2{font-size:19px;font-weight:800;margin:0 0 4px}
+p{margin:0}
+.sub{color:var(--soft);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+a{color:var(--me)}
+
+/* who-colors */
+body{--me:var(--p);--them:var(--o);--met:var(--pt);--themt:var(--ot)}
+body.her{--me:var(--o);--them:var(--p);--met:var(--ot);--themt:var(--pt)}
+
+#pv{display:none;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+#pv.on{display:block}
+#pv .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#pv button{background:color-mix(in srgb,var(--bg) 18%,transparent);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700}
+#pv button.sel{background:var(--bg);color:var(--ink)}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 0}
+#greet{font-size:26px;font-weight:900;line-height:1.1;margin:0}
+#greet b{color:var(--me)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--line);color:var(--soft);white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.5}
+.pill.on{background:var(--themt);color:var(--them)}
+.pill.on i{opacity:1;animation:beat 1.4s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.5)}60%{transform:scale(.9)}}
+
+/* hero */
+#hero{text-align:center;padding:22px 16px 18px;background:linear-gradient(160deg,var(--pt),var(--card) 45%,var(--ot));transition:box-shadow .6s}
+#hero .lead{font-weight:800;font-size:15px;color:var(--soft)}
+#digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 6px}
+#digits div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 0 6px}
+#digits b{display:block;font-size:clamp(34px,11vw,52px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#digits div:nth-child(odd) b{color:var(--p)}#digits div:nth-child(even) b{color:var(--o)}
+#digits span{font-size:12px;color:var(--soft);font-weight:700}
+#cap{font-weight:800;font-size:17px;margin-top:4px}
+#clocks{font-size:13px;color:var(--soft);margin-top:6px}
+#hero.soon{box-shadow:0 0 0 3px var(--o),0 0 40px color-mix(in srgb,var(--p) 45%,transparent);animation:glow 2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--p),0 0 50px color-mix(in srgb,var(--o) 55%,transparent)}}
+.trip{margin-top:16px}
+.track{position:relative;height:8px;border-radius:9px;background:var(--line);margin:18px 10px 6px}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,var(--o),var(--p))}
+.track .dot{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--card);border:3px solid var(--o)}
+.track .end{left:100%;border-color:var(--p)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);font-weight:700}
+
+/* status */
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+#steps button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--soft);padding:8px 2px;border-radius:14px;line-height:1.15;min-height:44px}
+#steps button em{font-style:normal;font-size:20px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--line);filter:grayscale(1);opacity:.6}
+#steps button.done em{background:var(--ot);filter:none;opacity:1}
+#steps button.cur{color:var(--o)}
+#steps button.cur em{background:var(--o);box-shadow:0 0 0 4px var(--ot)}
+#steps button:disabled{cursor:default}
+
+/* hold */
+#hold{text-align:center}
+#heart{display:block;width:min(64vw,230px);margin:12px auto 4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .2s}
+#heart svg{display:block;width:100%;overflow:visible}
+#heart .hl,#heart .hr{transition:opacity .25s}
+#heart.both{animation:hb 1s infinite}
+#heart.both svg{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--o) 60%,transparent)) drop-shadow(0 0 22px color-mix(in srgb,var(--p) 55%,transparent))}
+#heart.mine{transform:scale(.96)}
+@keyframes hb{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(.98)}45%{transform:scale(1.04)}}
+.who2{display:flex;justify-content:center;gap:28px;font-size:13px;font-weight:800;color:var(--soft)}
+.who2 span.on.p{color:var(--p)}.who2 span.on.o{color:var(--o)}
+#holdmsg{font-weight:800;margin-top:8px;min-height:24px}
+#heldtot{font-size:13px;color:var(--soft)}
+
+/* send */
+#send .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#send .btns button{background:var(--met);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;transition:transform .12s}
+#send .btns button:active{transform:scale(.94)}
+#send .btns em{font-style:normal;font-size:28px;line-height:1.1}
+#send .btns small{font-size:11.5px;color:var(--soft);font-weight:700}
+
+/* notes */
+.tabs{display:flex;gap:6px;margin:12px 0 10px;background:var(--line);padding:4px;border-radius:999px}
+.tabs button{flex:1;padding:9px;border-radius:999px;font-weight:800;font-size:14px;color:var(--soft);min-height:40px}
+.tabs button.sel{background:var(--card);color:var(--me)}
+.nlist{display:grid;gap:8px}
+.note{display:flex;align-items:center;gap:12px;text-align:start;width:100%;padding:12px;border-radius:16px;border:1px solid var(--line);min-height:56px}
+.note em{font-style:normal;font-size:22px;width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--line)}
+.note.open em{background:var(--themt)}
+.note.new{border-color:var(--them);box-shadow:0 0 0 2px var(--themt)}
+.note b{display:block;font-size:15px}
+.note span{font-size:13px;color:var(--soft)}
+.note .r{margin-inline-start:auto;font-size:12px;font-weight:800;color:var(--them);white-space:nowrap}
+.note.locked{cursor:default}
+.ed{border:1px solid var(--line);border-radius:16px;padding:12px}
+.ed label{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.ed label span{font-weight:600;color:var(--soft);font-size:12px;text-align:end}
+textarea,input[type=text]{width:100%;font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+textarea{min-height:84px;resize:vertical}
+.saved{font-size:12px;color:var(--soft);height:16px;margin-top:4px}
+
+/* list */
+#addf{display:flex;gap:8px;margin-top:10px}
+#addf input{margin:0}
+.btn{background:var(--me);color:#fff;border-radius:14px;padding:0 16px;font-weight:800;min-height:46px;white-space:nowrap}
+:root:has(body.her) .btn{color:#2b1608}
+#items{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px}
+#items li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+#items li:last-child{border:0}
+#items .ck{width:30px;height:30px;flex:none;border-radius:50%;border:2.5px solid var(--c);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
+#items li.d .ck{background:var(--c)}
+#items li.d .tx{text-decoration:line-through;color:var(--soft)}
+#items .tx{flex:1;overflow-wrap:anywhere}
+#items .x{color:var(--soft);font-size:20px;width:36px;height:36px;flex:none}
+.tgl{display:flex;align-items:center;gap:10px;min-height:44px;flex:1;text-align:start}
+.empty{color:var(--soft);font-size:14px;padding:6px 0}
+
+/* song + share */
+#song .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#song .links a{padding:10px 14px;border-radius:999px;background:var(--line);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none}
+#share{display:none}
+body.him #share{display:block}
+#share code{display:block;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;overflow-wrap:anywhere;color:var(--soft)}
+#setup{display:none;border-color:var(--p);background:var(--pt)}
+#setup.on{display:block}
+#setup ol{margin:8px 0 12px;padding-inline-start:20px}
+#setup .row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{border:1.5px solid var(--me);color:var(--me);border-radius:14px;padding:0 14px;min-height:44px;font-weight:800}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ov.on{display:grid}
+.ov .box{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(40,20,10,.18);max-height:86vh;overflow:auto}
+.ov h3{font-size:28px;font-weight:900;margin:6px 0 10px;line-height:1.1}
+.ov .msg{white-space:pre-wrap;font-size:17px;text-align:start;margin:10px 0 18px;overflow-wrap:anywhere}
+.ov .from{font-weight:800;color:var(--them);margin-bottom:16px}
+.ov .btn{width:100%}
+.big{font-size:46px;line-height:1}
+#toasts{position:fixed;left:0;right:0;top:max(12px,env(safe-area-inset-top));z-index:40;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
+.toast{background:var(--card);border:2px solid var(--c);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;box-shadow:0 8px 30px rgba(40,20,10,.16);animation:tin .35s ease-out,tout .4s ease-in 3.2s forwards;max-width:100%;text-align:center}
+@keyframes tin{from{transform:translateY(-20px);opacity:0}}
+@keyframes tout{to{transform:translateY(-20px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+.fh{position:absolute;bottom:-40px;animation:up var(--d,3s) ease-out forwards}
+.fh svg{display:block;width:100%}
+@keyframes up{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translate(var(--x,0),-105vh) scale(1.1) rotate(var(--r,0));opacity:0}}
+.cf{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall var(--d,3s) linear forwards}
+@keyframes fall{to{transform:translate(var(--x,0),110vh) rotate(var(--r,540deg))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="him">
+<main>
+  <div id="pv"><b>Preview</b> — not connected yet, so taps only show on this phone.
+    <div class="row"><span style="align-self:center">View as:</span><button data-as="him">You</button><button data-as="her">Wanda</button></div>
+    <div class="row"><span style="align-self:center">Pretend the other one:</span><button id="fkiss">sends a kiss</button><button id="fhold">holds the heart</button><button id="fstat">taps flight status</button></div>
+  </div>
+
+  <header>
+    <h1 id="greet">Hi <b>you</b></h1>
+    <span class="pill" id="pres"><i></i><span id="prestx">…</span></span>
+  </header>
+
+  <section id="setup">
+    <h2>Before you send it to her 💜</h2>
+    <ol>
+      <li>Write your love notes in the <b>Write yours</b> tab below. She can't open each one until its time.</li>
+      <li>Copy her link and text it to her.</li>
+    </ol>
+    <div class="row"><button class="btn" id="copy1">Copy her link</button><button class="ghost" id="setupdone">All done</button></div>
+  </section>
+
+  <section id="hero">
+    <p class="lead" id="lead">Ya casi, mi amor</p>
+    <div id="digits">
+      <div><b id="dd">0</b><span>days</span></div>
+      <div><b id="dh">00</b><span>hours</span></div>
+      <div><b id="dm">00</b><span>min</span></div>
+      <div><b id="ds">00</b><span>sec</span></div>
+    </div>
+    <p id="cap">until you're in my arms</p>
+    <p id="clocks"></p>
+    <div class="trip">
+      <div class="track"><div class="fill" id="tfill"></div><div class="dot" id="tdot">✈️</div><div class="dot end">💜</div></div>
+      <div class="ends"><span>Dallas</span><span id="tpct"></span><span>Elk Grove</span></div>
+    </div>
+  </section>
+
+  <section id="status">
+    <h2 id="sth">Her trip</h2>
+    <p class="sub" id="stsub"></p>
+    <div id="steps"></div>
+  </section>
+
+  <section id="hold">
+    <h2>Hold hands</h2>
+    <p class="sub">Press and hold the heart at the same time.</p>
+    <button id="heart" aria-label="Press and hold">
+      <svg viewBox="0 0 100 92" aria-hidden="true">
+        <defs>
+          <clipPath id="cl"><rect x="0" y="0" width="50" height="92"/></clipPath>
+          <clipPath id="cr"><rect x="50" y="0" width="50" height="92"/></clipPath>
+          <path id="hp" d="M50 88C20 66 3 50 3 28 3 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 25 10 25 25 0 22-17 38-47 60z"/>
+        </defs>
+        <use href="#hp" style="fill:var(--line)"/>
+        <use href="#hp" class="hl" clip-path="url(#cl)" style="fill:var(--p)" opacity="0"/>
+        <use href="#hp" class="hr" clip-path="url(#cr)" style="fill:var(--o)" opacity="0"/>
+        <use href="#hp" style="fill:none;stroke:var(--soft)" stroke-width="1.5" stroke-opacity=".35"/>
+      </svg>
+    </button>
+    <div class="who2"><span class="p" id="wl">him</span><span class="o" id="wr">her</span></div>
+    <p id="holdmsg"></p>
+    <p id="heldtot"></p>
+  </section>
+
+  <section id="send">
+    <h2 id="sendh">Send some love</h2>
+    <div class="btns">
+      <button data-k="kiss"><em>💋</em>Kiss<small id="ck"></small></button>
+      <button data-k="hug"><em>🤗</em>Hug<small id="ch"></small></button>
+      <button data-k="think"><em>💭</em>Thinking of you<small id="ct"></small></button>
+    </div>
+  </section>
+
+  <section id="notes">
+    <h2>Love notes</h2>
+    <p class="sub" id="nsub"></p>
+    <div class="tabs"><button data-t="read" class="sel">For you</button><button data-t="write">Write yours</button></div>
+    <div id="nread" class="nlist"></div>
+    <div id="nwrite" class="nlist" hidden></div>
+  </section>
+
+  <section id="list">
+    <h2>First things we'll do</h2>
+    <p class="sub">Add anything. Check it off once it's done together.</p>
+    <form id="addf"><input type="text" id="addi" placeholder="Tacos at 1 AM…" maxlength="120" autocomplete="off"><button class="btn">Add</button></form>
+    <ul id="items"></ul>
+  </section>
+
+  <section id="song">
+    <h2>Our song</h2>
+    <p class="sub">To Be Loved By You — Emily King</p>
+    <div class="links">
+      <a href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Spotify</a>
+      <a href="https://music.apple.com/us/search?term=to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Apple Music</a>
+      <a href="https://www.youtube.com/results?search_query=to+be+loved+by+you+emily+king" target="_blank" rel="noopener">YouTube</a>
+    </div>
+  </section>
+
+  <section id="share">
+    <h2>Wanda's link</h2>
+    <p class="sub">Only you two have these links. Keep yours too — it's how you get back in.</p>
+    <code id="herlink"></code>
+    <button class="btn" id="copy2">Copy her link</button>
+  </section>
+</main>
+
+<div class="ov" id="welcome"><div class="box">
+  <div class="big">🧡</div>
+  <h3 id="wtitle">Hi princesa</h3>
+  <p class="msg" id="wmsg"></p>
+  <p class="from" id="wfrom"></p>
+  <button class="btn" id="wgo">Open it</button>
+</div></div>
+
+<div class="ov" id="noteov"><div class="box">
+  <div class="big">💌</div>
+  <h3 id="ntitle"></h3>
+  <p class="msg" id="nmsg"></p>
+  <p class="from" id="nfrom"></p>
+  <button class="btn" id="nclose">Close</button>
+</div></div>
+
+<div class="ov" id="finale"><div class="box">
+  <div class="big">💜🧡</div>
+  <h3>Finally together</h3>
+  <p class="msg" style="text-align:center">No more FaceTime. Go hug each other.</p>
+  <a class="btn" style="display:grid;place-items:center;text-decoration:none;margin-bottom:10px" href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Play our song</a>
+  <button class="ghost" style="width:100%" id="fclose">Close</button>
+</div></div>
+
+<div id="toasts"></div>
+<div id="fx"></div>
+
+<script>
+{
+// ===== Settings =====
+const DB = ''; // Firebase Realtime Database URL, e.g. https://xxxx-default-rtdb.firebaseio.com
+const ARRIVE = Date.UTC(2026, 11, 19, 8, 0);   // Sat Dec 19, 12:00 AM Pacific (SMF)
+const APART  = Date.UTC(2026, 11, 2, 8, 0);    // roughly when you last saw each other
+const DAYS = [[13,'Sunday'],[14,'Monday'],[15,'Tuesday'],[16,'Wednesday'],[17,'Thursday'],[18,'Friday']];
+const SEVEN = {her: 13, him: 15}; // 7 AM in UTC hours: Dallas (CST) / Elk Grove (PST)
+const ZONE = {her: 'America/Chicago', him: 'America/Los_Angeles'};
+const NAMES = { // what each one is called by the other
+  her: ['princesa','princesa','baby girl','baby girl','mi amor','mi vida','mi vida','pookiebear'],
+  him: ['babyboy','babyboy','babyboy','Superman','honey','pookie bear','mi amor','my love']
+};
+const STAGES = [['🧳','Packing'],['🛫','At the airport'],['🎫','Boarded'],['✈️','In the air'],['🧡','Landed']];
+const STAGE_MSG = ['is packing 🧳','is at the airport 🛫','just boarded 🎫','is in the air ✈️','LANDED 🧡🧡🧡'];
+const KIND = {kiss:['💋','sent you a kiss'], hug:['🤗','sent you a big hug'], think:['💭','is thinking of you']};
+
+// ===== Who & where =====
+const hm = location.hash.match(/^#([A-Za-z0-9]{16,})-(him|her)$/);
+const LIVE = !!(DB && hm);
+const room = hm ? hm[1] : 'preview';
+let who = hm ? hm[2] : 'him';
+let ls = null; try { ls = window.localStorage; ls.setItem('_t','1'); } catch (e) { ls = null; }
+const lget = k => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
+const lset = (k, v) => { try { ls && ls.setItem(k, v); } catch (e) {} };
+if (!LIVE) who = lget('ttb-as') || 'him';
+const other = () => who === 'him' ? 'her' : 'him';
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const nameOf = w => pick(NAMES[w]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col = w => w === 'him' ? 'var(--p)' : 'var(--o)';
+const key = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6);
+
+// ===== Store: one shared tree, Firebase REST in live mode, this browser in preview =====
+let tree = {}, loaded = false;
+const listeners = [];
+function setAt(path, val) {
+  const ks = path.split('/').filter(Boolean);
+  if (!ks.length) { tree = (val && typeof val === 'object') ? val : {}; return; }
+  let o = tree;
+  for (let i = 0; i < ks.length - 1; i++) {
+    if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {};
+    o = o[ks[i]];
+  }
+  const k = ks[ks.length - 1];
+  if (val === null || val === undefined) delete o[k]; else o[k] = val;
+}
+function patchAt(path, obj) { for (const k in obj) setAt(path.replace(/\/$/, '') + '/' + k, obj[k]); }
+const get = path => path.split('/').filter(Boolean).reduce((o, k) => (o && typeof o === 'object') ? o[k] : undefined, tree);
+const changed = () => listeners.forEach(f => f());
+const resolveSv = v => {
+  if (v && typeof v === 'object') {
+    if (v['.sv']) return Date.now();
+    const o = {}; for (const k in v) o[k] = resolveSv(v[k]); return o;
+  }
+  return v;
+};
+const TS = {'.sv': 'timestamp'};
+let write;
+if (LIVE) {
+  const base = DB.replace(/\/+$/, '') + '/rooms/' + room;
+  const connect = () => {
+    const es = new EventSource(base + '.json');
+    es.addEventListener('put', e => { const d = JSON.parse(e.data); setAt(d.path, d.data); if (d.path === '/') loaded = true; changed(); });
+    es.addEventListener('patch', e => { const d = JSON.parse(e.data); patchAt(d.path, d.data); changed(); });
+    es.addEventListener('cancel', () => toast('Could not connect — check the database rules', 'var(--soft)'));
+  };
+  connect();
+  write = (method, path, body) => {
+    if (method === 'PUT') setAt(path, resolveSv(body));
+    else if (method === 'PATCH') patchAt(path, resolveSv(body));
+    else if (method === 'DELETE') setAt(path, null);
+    changed();
+    return fetch(base + path + '.json', {method, body: method === 'DELETE' ? undefined : JSON.stringify(body)}).catch(() => {});
+  };
+} else {
+  try { tree = JSON.parse(lget('ttb-preview') || '{}') || {}; } catch (e) { tree = {}; }
+  let bc = null; try { bc = new BroadcastChannel('ttb'); } catch (e) {}
+  const apply = (m, p, b) => { if (m === 'PUT') setAt(p, b); else if (m === 'PATCH') patchAt(p, b); else setAt(p, null); };
+  if (bc) bc.onmessage = e => { apply(e.data.m, e.data.p, e.data.b); changed(); };
+  write = (m, p, body) => {
+    const b = resolveSv(body);
+    apply(m, p, b); lset('ttb-preview', JSON.stringify(tree));
+    if (bc) bc.postMessage({m, p, b});
+    changed(); return Promise.resolve();
+  };
+  loaded = true;
+}
+
+// ===== Static UI per person =====
+function applyWho() {
+  document.body.className = who;
+  const her = who === 'her';
+  $('greet').innerHTML = 'Hi <b>' + esc(nameOf(who)) + '</b>';
+  $('cap').textContent = her ? "until you land in Sacramento 🧡" : 'until ' + nameOf('her') + ' lands at SMF 💜';
+  $('lead').textContent = pick(her ? ['Ya casi, princesa', 'Te extraño, mi vida', 'Almost there, baby girl'] : ['Ya casi, mi amor', 'Te extraño', 'Almost there, babyboy']);
+  $('wl').textContent = her ? nameOf('him') : 'you';
+  $('wr').textContent = her ? 'you' : nameOf('her');
+  $('sendh').textContent = 'Send ' + nameOf(other()) + ' some love';
+  $('stsub').textContent = her ? 'Tap where you are so ' + nameOf('him') + ' knows.' : 'She taps these as she goes.';
+  $('herlink').textContent = herLink();
+  $('sth').textContent = her ? 'Your trip' : 'Her trip';
+  $('nsub').textContent = 'A new one opens every morning at 7 your time, plus one the moment ' + (her ? 'you land.' : 'she lands.');
+  $('setup').classList.toggle('on', who === 'him' && !lget('ttb-setup-done'));
+  document.querySelectorAll('#pv [data-as]').forEach(b => b.classList.toggle('sel', b.dataset.as === who));
+  buildEditors(); renderAll(); tick();
+}
+const herLink = () => LIVE ? location.origin + location.pathname + '#' + room + '-her' : '(her link appears once the app is connected)';
+if (!LIVE) $('pv').classList.add('on');
+
+// ===== Countdown =====
+const fmt = (t, z, o) => new Intl.DateTimeFormat('en-US', Object.assign({timeZone: z}, o)).format(t);
+const two = n => String(n).padStart(2, '0');
+let finaleShown = !!lget('ttb-finale');
+function tick() {
+  const now = Date.now(), left = Math.max(0, ARRIVE - now);
+  const s = Math.floor(left / 1000);
+  $('dd').textContent = Math.floor(s / 86400);
+  $('dh').textContent = two(Math.floor(s % 86400 / 3600));
+  $('dm').textContent = two(Math.floor(s % 3600 / 60));
+  $('ds').textContent = two(s % 60);
+  const tm = {hour: 'numeric', minute: '2-digit'};
+  $('clocks').textContent = 'Elk Grove ' + fmt(now, ZONE.him, tm) + ' · Dallas ' + fmt(now, ZONE.her, tm) + ' — lands Sat 12:00 AM (2:00 AM Dallas)';
+  const pct = Math.min(1, Math.max(0, (now - APART) / (ARRIVE - APART)));
+  $('tfill').style.width = pct * 100 + '%';
+  $('tdot').style.left = pct * 100 + '%';
+  $('tpct').textContent = Math.floor(pct * 100) + '% of the way';
+  $('hero').classList.toggle('soon', left > 0 && left < 3600e3);
+  if (left === 0) {
+    $('cap').textContent = 'Together 💜🧡';
+    $('lead').textContent = 'She made it';
+    if (!finaleShown) { finaleShown = true; lset('ttb-finale', '1'); $('finale').classList.add('on'); confetti(); }
+  }
+  renderPresence(); holdTick(); renderReadNotes(true);
+}
+setInterval(tick, 1000);
+
+// ===== Presence =====
+let visible = !document.hidden, holding = false;
+function beat() { write('PATCH', '/presence/' + who, {t: TS, v: visible, h: holding && visible}); }
+setInterval(() => { if (visible) beat(); }, 10000);
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (!visible) holding = false; beat(); });
+const P = w => get('/presence/' + w) || {};
+const isOn = w => { const p = P(w); return !!(p.v && p.t && Date.now() - p.t < 25000); };
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60); return h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+}
+let presName = nameOf(other()), wasOn = null;
+function renderPresence() {
+  const on = isOn(other()), p = P(other());
+  $('pres').classList.toggle('on', on);
+  $('prestx').textContent = on ? presName + ' is here' : p.t ? presName + ' · ' + ago(p.t) : presName + ' hasn’t opened it yet';
+  if (loaded && wasOn === false && on) toast(presName + ' just opened it ' + (other() === 'her' ? '🧡' : '💜'), col(other()));
+  if (loaded) wasOn = on;
+}
+
+// ===== Hold hands =====
+const heart = $('heart');
+let heldLocal = 0, lastT = 0, lastSave = 0, wasBoth = false;
+function setHold(v) { if (holding === v) return; holding = v; beat(); holdTick(); if (v) buzz(15); }
+heart.addEventListener('pointerdown', e => { e.preventDefault(); try { heart.setPointerCapture(e.pointerId); } catch (x) {} setHold(true); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => heart.addEventListener(ev, () => setHold(false)));
+heart.addEventListener('contextmenu', e => e.preventDefault());
+heart.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setHold(true); } });
+heart.addEventListener('keyup', () => setHold(false));
+window.addEventListener('blur', () => setHold(false));
+function holdTick() {
+  const them = isOn(other()) && !!P(other()).h;
+  const both = holding && them;
+  const himH = who === 'him' ? holding : them, herH = who === 'her' ? holding : them;
+  heart.querySelector('.hl').setAttribute('opacity', himH ? 1 : 0);
+  heart.querySelector('.hr').setAttribute('opacity', herH ? 1 : 0);
+  heart.classList.toggle('both', both);
+  heart.classList.toggle('mine', holding && !both);
+  $('wl').classList.toggle('on', himH); $('wr').classList.toggle('on', herH);
+  const now = Date.now();
+  if (both) { if (lastT) heldLocal += now - lastT; lastT = now; if (now - lastSave > 3000) { lastSave = now; write('PUT', '/held/' + who, Math.round(heldLocal)); } }
+  else { if (lastT) write('PUT', '/held/' + who, Math.round(heldLocal)); lastT = 0; }
+  if (both && !wasBoth) { buzz([30, 60, 30]); }
+  wasBoth = both;
+  const on = isOn(other());
+  $('holdmsg').textContent = both ? 'Holding hands 💜🧡' : holding ? (on ? 'Waiting for ' + presName + '…' : presName + ' isn’t here right now') : them ? presName + ' is holding on — hold back!' : '';
+  $('holdmsg').style.color = them && !holding ? col(other()) : '';
+  const tot = Math.max(heldLocal, +get('/held/him') || 0, +get('/held/her') || 0);
+  const mm = Math.floor(tot / 60000), ss = Math.floor(tot / 1000) % 60;
+  $('heldtot').textContent = tot > 0 ? 'Held hands for ' + (mm ? mm + 'm ' : '') + ss + 's so far' : '';
+}
+listeners.push(() => { const h = +get('/held/' + who) || 0; if (h > heldLocal) heldLocal = h; });
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+// ===== Kisses, hugs, thinking of you =====
+document.querySelectorAll('#send [data-k]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.k;
+  write('PUT', '/events/' + key(), {f: who, k, t: TS});
+  hearts(col(who), 7); buzz(10);
+}));
+const seen = new Set(); let seeded = false;
+function renderEvents() {
+  const ev = get('/events') || {};
+  const c = {him: {kiss: 0, hug: 0, think: 0}, her: {kiss: 0, hug: 0, think: 0}};
+  for (const id in ev) {
+    const e = ev[id]; if (!e || !c[e.f] || !(e.k in c[e.f])) continue;
+    c[e.f][e.k]++;
+    if (!seen.has(id)) { seen.add(id); if (seeded && e.f !== who) { const [em, txt] = KIND[e.k]; toast(em + ' ' + nameOf(e.f) + ' ' + txt, col(e.f)); hearts(col(e.f), e.k === 'hug' ? 18 : 12); buzz([20, 40, 20]); } }
+  }
+  if (loaded) seeded = true;
+  const o = other(), lab = n => 'you ' + c[who][n] + ' · ' + (o === 'her' ? 'her' : 'him') + ' ' + c[o][n];
+  $('ck').textContent = lab('kiss'); $('ch').textContent = lab('hug'); $('ct').textContent = lab('think');
+}
+
+// ===== Flight status =====
+let lastStage;
+function renderStatus() {
+  const s = get('/status/s'); const cur = typeof s === 'number' ? s : -1;
+  $('steps').innerHTML = STAGES.map(([em, l], i) => '<button data-s="' + i + '" class="' + (i < cur ? 'done' : i === cur ? 'cur done' : '') + '"' + (who === 'her' ? '' : ' disabled') + '><em>' + em + '</em>' + l + '</button>').join('');
+  if (loaded && lastStage !== undefined && cur !== lastStage && cur >= 0 && who === 'him') {
+    toast(nameOf('her') + ' ' + STAGE_MSG[cur], 'var(--o)'); hearts('var(--o)', cur === 4 ? 30 : 10); buzz([40, 60, 40]);
+  }
+  if (loaded) lastStage = cur;
+}
+$('steps').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b || who !== 'her') return;
+  write('PUT', '/status', {s: +b.dataset.s, t: TS}); hearts('var(--o)', 6);
+});
+
+// ===== Love notes =====
+const SLOTS = [{id: 'welcome', label: 'Open me first'}].concat(DAYS.map(([d, n]) => ({id: 'd' + d, day: d, label: n + ' morning'})), [{id: 'land', label: 'The moment she lands'}]);
+const unlock = (slot, rcpt) => slot.id === 'welcome' ? 0 : slot.id === 'land' ? ARRIVE : Date.UTC(2026, 11, slot.day, SEVEN[rcpt]);
+const slotLabel = (slot, rcpt) => slot.id === 'land' ? (rcpt === 'her' ? 'The moment you land' : 'The moment she lands') : slot.label;
+function until(t) {
+  const m = Math.ceil((t - Date.now()) / 60000);
+  if (m < 60) return 'in ' + m + 'm';
+  const h = Math.floor(m / 60); if (h < 24) return 'in ' + h + 'h ' + (m % 60) + 'm';
+  return 'opens ' + fmt(t, ZONE[who], {weekday: 'short', hour: 'numeric'});
+}
+const readSet = new Set(JSON.parse(lget('ttb-read-' + who) || '[]'));
+let readKey = '';
+function renderReadNotes(fromTick) {
+  const o = other(), notes = get('/notes/' + o) || {};
+  const rows = SLOTS.map(sl => {
+    const t = unlock(sl, who), open = Date.now() >= t, n = notes[sl.id], has = !!(n && n.x && n.x.trim());
+    return {sl, t, open, has, unread: open && has && !readSet.has(sl.id + ':' + n.x.length)};
+  });
+  const k = rows.map(r => [r.open, r.has, r.unread, r.open ? '' : until(r.t)].join()).join('|');
+  if (fromTick && k === readKey) return; readKey = k;
+  $('nread').innerHTML = rows.map(r => {
+    const lab = esc(slotLabel(r.sl, who));
+    if (!r.open) return '<div class="note locked"><em>🔒</em><div><b>' + lab + '</b><span>' + esc(r.sl.id === 'land' ? (who === 'her' ? 'opens when you land' : 'opens when she lands') : until(r.t)) + '</span></div></div>';
+    if (!r.has) return '<div class="note locked open"><em>💌</em><div><b>' + lab + '</b><span>' + esc(nameOf(o)) + ' hasn’t written this one yet</span></div></div>';
+    return '<button class="note open' + (r.unread ? ' new' : '') + '" data-n="' + r.sl.id + '"><em>💌</em><div><b>' + lab + '</b><span>From ' + esc(nameOf(o)) + '</span></div>' + (r.unread ? '<span class="r">New</span>' : '') + '</button>';
+  }).join('');
+}
+$('nread').addEventListener('click', e => {
+  const b = e.target.closest('[data-n]'); if (!b) return;
+  const sl = SLOTS.find(s => s.id === b.dataset.n), n = (get('/notes/' + other()) || {})[sl.id];
+  if (!n) return;
+  $('ntitle').textContent = slotLabel(sl, who);
+  $('nmsg').textContent = n.x;
+  $('nfrom').textContent = '— ' + nameOf(other()) + ' ' + (other() === 'her' ? '🧡' : '💜');
+  $('noteov').classList.add('on');
+  readSet.add(sl.id + ':' + n.x.length); lset('ttb-read-' + who, JSON.stringify([...readSet])); readKey = ''; renderReadNotes();
+});
+$('nclose').onclick = () => $('noteov').classList.remove('on');
+function buildEditors() {
+  const o = other();
+  $('nwrite').innerHTML = '<p class="sub">' + (o === 'her' ? 'She' : 'He') + ' can’t open each one until its time. Saves as you type.</p>' + SLOTS.map(sl => {
+    const t = unlock(sl, o);
+    const when = sl.id === 'welcome' ? (o === 'her' ? 'Shows the first time she opens it' : 'He can read it right away') : 'Opens ' + fmt(t, ZONE[o], {weekday: 'short', hour: 'numeric', minute: '2-digit'}) + (o === 'her' ? ' her time' : ' his time');
+    const lab = sl.id === 'land' ? (o === 'her' ? 'When she lands' : 'When I land') : sl.label;
+    return '<div class="ed"><label for="ed-' + sl.id + '">' + esc(lab) + '<span>' + esc(when) + '</span></label><textarea id="ed-' + sl.id + '" data-slot="' + sl.id + '" maxlength="3000" placeholder="Write something sweet…"></textarea><div class="saved" id="sv-' + sl.id + '"></div></div>';
+  }).join('');
+  fillEditors();
+}
+function fillEditors() {
+  const mine = get('/notes/' + who) || {};
+  document.querySelectorAll('#nwrite textarea').forEach(ta => { if (document.activeElement !== ta && !ta.dataset.dirty) ta.value = (mine[ta.dataset.slot] || {}).x || ''; });
+}
+const timers = {};
+$('nwrite').addEventListener('input', e => {
+  const ta = e.target.closest('textarea'); if (!ta) return;
+  const id = ta.dataset.slot; ta.dataset.dirty = '1'; $('sv-' + id).textContent = 'Saving…';
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => {
+    const v = ta.value;
+    (v.trim() ? write('PUT', '/notes/' + who + '/' + id, {x: v, t: TS}) : write('DELETE', '/notes/' + who + '/' + id))
+      .then(() => { delete ta.dataset.dirty; $('sv-' + id).textContent = 'Saved ✓'; });
+  }, 600);
+});
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x === b));
+  $('nread').hidden = b.dataset.t !== 'read'; $('nwrite').hidden = b.dataset.t !== 'write';
+}));
+
+// ===== Shared list =====
+$('addf').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('addi').value.trim(); if (!v) return;
+  write('PUT', '/list/' + key(), {x: v, by: who, d: false}); $('addi').value = '';
+});
+function renderList() {
+  const l = get('/list') || {}, ids = Object.keys(l).sort();
+  $('items').innerHTML = ids.length ? ids.map(id => {
+    const it = l[id] || {};
+    return '<li class="' + (it.d ? 'd' : '') + '" style="--c:' + col(it.by) + '"><button class="tgl" data-tg="' + esc(id) + '"><span class="ck">' + (it.d ? '✓' : '') + '</span><span class="tx">' + esc(it.x) + '</span></button><button class="x" data-rm="' + esc(id) + '" aria-label="Remove">×</button></li>';
+  }).join('') : '<li class="empty">Nothing yet — add the first thing.</li>';
+}
+$('items').addEventListener('click', e => {
+  const t = e.target.closest('[data-tg]'), r = e.target.closest('[data-rm]');
+  if (t) { const it = get('/list/' + t.dataset.tg); if (it) write('PATCH', '/list/' + t.dataset.tg, {d: !it.d}); }
+  if (r) write('DELETE', '/list/' + r.dataset.rm);
+});
+
+// ===== Welcome / setup / share =====
+function maybeWelcome() {
+  if (who !== 'her' || !loaded || lget('ttb-welcomed') || $('welcome').classList.contains('on')) return;
+  const w = (get('/notes/him/welcome') || {}).x;
+  $('wtitle').textContent = 'Hi ' + nameOf('her');
+  $('wmsg').textContent = w || "I made this for us, so we can count down together until you're here. Tap things, send me kisses, hold the heart with me.\n\nTe extraño mucho.";
+  $('wfrom').textContent = '— your ' + nameOf('him') + ' 💜';
+  $('welcome').classList.add('on');
+}
+$('wgo').onclick = () => { lset('ttb-welcomed', '1'); $('welcome').classList.remove('on'); hearts('var(--p)', 16); };
+$('fclose').onclick = () => $('finale').classList.remove('on');
+async function copyHer(btn) {
+  if (!LIVE) { toast('Her link works once the app is connected', 'var(--soft)'); return; }
+  try { await navigator.clipboard.writeText(herLink()); btn.textContent = 'Copied ✓'; }
+  catch (e) { btn.textContent = 'Press and hold the link above to copy'; }
+  setTimeout(() => btn.textContent = 'Copy her link', 2500);
+}
+$('copy1').onclick = () => copyHer($('copy1'));
+$('copy2').onclick = () => copyHer($('copy2'));
+$('setupdone').onclick = () => { lset('ttb-setup-done', '1'); $('setup').classList.remove('on'); };
+
+// ===== Effects =====
+const HEART = c => '<svg viewBox="0 0 100 92"><path style="fill:' + c + '" d="M50 88C20 66 3 50 3 28 3 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 25 10 25 25 0 22-17 38-47 60z"/></svg>';
+function hearts(c, n) {
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'fh';
+    const s = 18 + Math.random() * 30;
+    d.style.cssText = 'left:' + (5 + Math.random() * 90) + '%;width:' + s + 'px;--x:' + (Math.random() * 80 - 40) + 'px;--r:' + (Math.random() * 60 - 30) + 'deg;--d:' + (2.2 + Math.random() * 2) + 's;animation-delay:' + (Math.random() * .6) + 's';
+    d.innerHTML = HEART(c); $('fx').appendChild(d); setTimeout(() => d.remove(), 5000);
+  }
+}
+function confetti() {
+  for (let i = 0; i < 120; i++) {
+    const d = document.createElement('div'); d.className = 'cf';
+    d.style.cssText = 'left:' + Math.random() * 100 + '%;background:' + (i % 2 ? 'var(--p)' : 'var(--o)') + ';--x:' + (Math.random() * 160 - 80) + 'px;--d:' + (2.5 + Math.random() * 2.5) + 's;animation-delay:' + Math.random() * 1.5 + 's';
+    $('fx').appendChild(d); setTimeout(() => d.remove(), 7000);
+  }
+  hearts('var(--p)', 20); hearts('var(--o)', 20);
+}
+function toast(text, c) {
+  const t = document.createElement('div'); t.className = 'toast'; t.style.setProperty('--c', c); t.textContent = text;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 3700);
+}
+
+// ===== Preview helpers =====
+document.querySelectorAll('#pv [data-as]').forEach(b => b.addEventListener('click', () => {
+  holding = false; who = b.dataset.as; lset('ttb-as', who); presName = nameOf(other()); wasOn = null; lastStage = undefined; applyWho(); beat(); maybeWelcome();
+}));
+$('fkiss').onclick = () => write('PUT', '/events/' + key(), {f: other(), k: pick(['kiss', 'hug', 'think']), t: TS});
+$('fhold').onclick = () => {
+  write('PATCH', '/presence/' + other(), {t: TS, v: true, h: true});
+  setTimeout(() => write('PATCH', '/presence/' + other(), {t: TS, v: true, h: false}), 8000);
+  toast('Pretending for 8 seconds — hold the heart now', 'var(--soft)');
+};
+$('fstat').onclick = () => {
+  if (who === 'her') { toast('Switch to "You" to see her updates arrive', 'var(--soft)'); return; }
+  const s = get('/status/s'); write('PUT', '/status', {s: typeof s === 'number' ? (s + 1) % 5 : 0, t: TS});
+};
+
+// ===== Render =====
+function renderAll() { renderEvents(); renderStatus(); renderReadNotes(); renderList(); fillEditors(); renderPresence(); holdTick(); }
+listeners.push(() => { renderAll(); maybeWelcome(); });
+setInterval(() => { presName = nameOf(other()); }, 30000);
+applyWho(); beat(); maybeWelcome();
+}
+</script>
+</body>
+</html>
