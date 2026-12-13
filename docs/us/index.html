@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#fbf6ef">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Us">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#fbf6ef,#1a1512);--card:light-dark(#fffdf9,#241d19);--line:light-dark(#efe5d8,#382d26);
@@ -141,6 +146,12 @@ body.him #share{display:block}
 #setup.on{display:block}
 #setup ol{margin:8px 0 12px;padding-inline-start:20px}
 #setup .row{display:flex;gap:8px;flex-wrap:wrap}
+#notif{display:none}#notif.on{display:block}
+#notif ol{margin:8px 0 0;padding-inline-start:20px}
+#notif .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#notif.done{padding:12px 18px}
+#notif.done h2{font-size:16px;margin:0}
+#linkov input{margin:12px 0}
 .ghost{border:1.5px solid var(--me);color:var(--me);border-radius:14px;padding:0 14px;min-height:44px;font-weight:800}
 
 /* overlays */
@@ -253,6 +264,11 @@ body.him #share{display:block}
     <ul id="items"></ul>
   </section>
 
+  <section id="notif">
+    <h2 id="nh">Get notified 🔔</h2>
+    <div id="nbody"></div>
+  </section>
+
   <section id="song">
     <h2>Our song</h2>
     <p class="sub">To Be Loved By You — Emily King</p>
@@ -270,6 +286,14 @@ body.him #share{display:block}
     <button class="btn" id="copy2">Copy her link</button>
   </section>
 </main>
+
+<div class="ov" id="linkov"><div class="box">
+  <div class="big">💜🧡</div>
+  <h3>Open your link</h3>
+  <p class="sub">Paste the link you were sent (the long one) to open your countdown.</p>
+  <input type="text" id="linkin" placeholder="https://…" autocomplete="off">
+  <button class="btn" id="linkgo">Open</button>
+</div></div>
 
 <div class="ov" id="welcome"><div class="box">
   <div class="big">🧡</div>
@@ -302,6 +326,8 @@ body.him #share{display:block}
 {
 // ===== Settings =====
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
+const WORKER = ''; // push relay (Cloudflare Worker) URL
+const VAPID_PUB = 'BGxzLdofDFhDG852qgjBzjkVMk-tDGD38PD_RuYSqgaskCRhX9WtLpQ14O1kv60G_yZg-Bfcdf-a4691uZmknVQ';
 const ARRIVE = Date.UTC(2026, 11, 19, 8, 0);   // Sat Dec 19, 12:00 AM Pacific (SMF)
 const APART  = Date.UTC(2026, 11, 2, 8, 0);    // roughly when you last saw each other
 const DAYS = [[13,'Sunday'],[14,'Monday'],[15,'Tuesday'],[16,'Wednesday'],[17,'Thursday'],[18,'Friday']];
@@ -316,13 +342,17 @@ const STAGE_MSG = ['is packing 🧳','is at the airport 🛫','just boarded 🎫
 const KIND = {kiss:['💋','sent you a kiss'], hug:['🤗','sent you a big hug'], think:['💭','is thinking of you']};
 
 // ===== Who & where =====
-const hm = location.hash.match(/^#([A-Za-z0-9]{16,})-(him|her)$/);
-const LIVE = !!(DB && hm);
-const room = hm ? hm[1] : 'preview';
-let who = hm ? hm[2] : 'him';
 let ls = null; try { ls = window.localStorage; ls.setItem('_t','1'); } catch (e) { ls = null; }
 const lget = k => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
 const lset = (k, v) => { try { ls && ls.setItem(k, v); } catch (e) {} };
+const LINK_RE = /#([A-Za-z0-9]{16,})-(him|her)$/;
+let hm = location.hash.match(LINK_RE);
+if (hm) lset('ttb-link', hm[1] + '-' + hm[2]);
+else if (lget('ttb-link')) { hm = ('#' + lget('ttb-link')).match(LINK_RE); try { history.replaceState(null, '', '#' + lget('ttb-link')); } catch (e) {} }
+const NEEDLINK = !hm && /github\.io$/.test(location.hostname);
+const LIVE = !!(DB && hm);
+const room = hm ? hm[1] : 'preview';
+let who = hm ? hm[2] : 'him';
 if (!LIVE) who = lget('ttb-as') || 'him';
 const other = () => who === 'him' ? 'her' : 'him';
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -460,7 +490,10 @@ function renderPresence() {
 // ===== Hold hands =====
 const heart = $('heart');
 let heldLocal = 0, lastT = 0, lastSave = 0, wasBoth = false;
-function setHold(v) { if (holding === v) return; holding = v; beat(); holdTick(); if (v) buzz(15); }
+function setHold(v) {
+  if (holding === v) return; holding = v; beat(); holdTick();
+  if (v) { buzz(15); if (!isOn(other()) && cool('hold', 180000)) notifyOther(nameOf(who) + ' ' + heartOf(who), 'is holding your hand right now. Come hold back 🤝'); }
+}
 heart.addEventListener('pointerdown', e => { e.preventDefault(); try { heart.setPointerCapture(e.pointerId); } catch (x) {} setHold(true); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => heart.addEventListener(ev, () => setHold(false)));
 heart.addEventListener('contextmenu', e => e.preventDefault());
@@ -494,7 +527,7 @@ function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) 
 // ===== Kisses, hugs, thinking of you =====
 document.querySelectorAll('#send [data-k]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.k;
-  write('PUT', '/events/' + key(), {f: who, k, t: TS});
+  write('PUT', '/events/' + key(), {f: who, k, t: TS}); queueLove(k);
   hearts(col(who), 7); buzz(10);
 }));
 const seen = new Set(); let seeded = false;
@@ -524,6 +557,7 @@ function renderStatus() {
 $('steps').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'); if (!b || who !== 'her') return;
   write('PUT', '/status', {s: +b.dataset.s, t: TS}); hearts('var(--o)', 6);
+  notifyOther(nameOf('her') + ' 🧡', STAGE_MSG[+b.dataset.s]);
 });
 
 // ===== Love notes =====
@@ -675,6 +709,87 @@ $('fstat').onclick = () => {
 function renderAll() { renderEvents(); renderStatus(); renderReadNotes(); renderList(); fillEditors(); renderPresence(); holdTick(); }
 listeners.push(() => { renderAll(); maybeWelcome(); });
 setInterval(() => { presName = nameOf(other()); }, 30000);
+// ===== Push notifications =====
+const heartOf = w => w === 'him' ? '💜' : '🧡';
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let dev = lget('ttb-dev'); if (!dev) { dev = key(); lset('ttb-dev', dev); }
+let lastPush = {}; try { lastPush = JSON.parse(lget('ttb-lastpush') || '{}') || {}; } catch (e) {}
+function cool(k, ms) { if (Date.now() - (lastPush[k] || 0) < ms) return false; lastPush[k] = Date.now(); lset('ttb-lastpush', JSON.stringify(lastPush)); return true; }
+function relay(to, title, body) {
+  if (!WORKER || !LIVE) return Promise.resolve(null);
+  return fetch(WORKER, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({room, to, title, body})}).then(r => r.json()).catch(() => null);
+}
+function notifyOther(title, body) { if (!isOn(other())) relay(other(), title, body); }
+const pending = {kiss: 0, hug: 0, think: 0}, flushT = {};
+const MANY = {kiss: n => 'sent you ' + n + ' kisses 💋', hug: n => 'sent you ' + n + ' hugs 🤗', think: n => 'is thinking of you (x' + n + ') 💭'};
+function queueLove(k) {
+  pending[k]++;
+  const wait = (lastPush[k] || 0) + 120000 - Date.now();
+  if (wait <= 0) flushLove(k); else if (!flushT[k]) flushT[k] = setTimeout(() => flushLove(k), wait);
+}
+function flushLove(k) {
+  flushT[k] = 0; const n = pending[k]; pending[k] = 0;
+  if (!n || isOn(other())) return;
+  lastPush[k] = Date.now(); lset('ttb-lastpush', JSON.stringify(lastPush));
+  notifyOther(nameOf(who) + ' ' + heartOf(who), n > 1 ? MANY[k](n) : KIND[k][1] + ' ' + KIND[k][0]);
+}
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function saveSub() {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(VAPID_PUB)});
+  const j = sub.toJSON();
+  await write('PUT', '/push/' + who + '/' + dev, {endpoint: j.endpoint, keys: j.keys, t: TS});
+}
+async function enablePush(btn) {
+  btn.disabled = true; btn.textContent = 'One sec…';
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') { await saveSub(); lset('ttb-push-on', '1'); toast('Notifications are on 🔔', col(who)); }
+  } catch (e) { toast('Couldn’t turn them on — try again', 'var(--soft)'); }
+  renderNotif();
+}
+function renderNotif() {
+  const box = $('notif'), nb = $('nbody');
+  box.classList.toggle('on', !!(WORKER && LIVE)); box.classList.remove('done');
+  if (!WORKER || !LIVE) return;
+  const o = nameOf(other());
+  if (isIOS && !standalone) {
+    $('nh').textContent = 'Get notified 🔔';
+    nb.innerHTML = '<p class="sub">So your phone buzzes when ' + esc(o) + ' sends a kiss or holds your hand, even when this is closed:</p><ol><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Us</b> from your Home Screen and tap <b>Turn on notifications</b> there.</li></ol>';
+    return;
+  }
+  if (!canPush) { $('nh').textContent = 'Notifications'; nb.innerHTML = '<p class="sub">This browser can’t show notifications.</p>'; return; }
+  if (Notification.permission === 'denied') { $('nh').textContent = 'Notifications are off'; nb.innerHTML = '<p class="sub">They were blocked. Turn them back on in Settings → Notifications → Us.</p>'; return; }
+  if (Notification.permission === 'granted' && lget('ttb-push-on')) {
+    box.classList.add('done'); $('nh').textContent = 'Notifications are on 🔔';
+    nb.innerHTML = '<div class="row"><button class="ghost" id="ntest">Send me a test</button><span class="sub" id="nres"></span></div>';
+    $('ntest').onclick = async () => {
+      $('nres').textContent = 'Sending…';
+      const r = await relay(who, 'Test 🔔', 'It works! You’ll get these when ' + o + ' sends you love ' + heartOf(other()));
+      $('nres').textContent = r && r.sent ? 'Sent — check your notifications' : 'Didn’t go through — turn them on again';
+      if (!(r && r.sent)) { try { ls && ls.removeItem('ttb-push-on'); } catch (e) {} setTimeout(renderNotif, 2500); }
+    };
+    return;
+  }
+  $('nh').textContent = 'Get notified 🔔';
+  nb.innerHTML = '<p class="sub">Your phone will buzz when ' + esc(o) + ' sends a kiss or a hug, holds your hand' + (who === 'him' ? ', or updates her trip' : '') + ', and when a new love note opens at 7 AM.</p><div class="row"><button class="btn" id="non">Turn on notifications</button></div>';
+  $('non').onclick = () => enablePush($('non'));
+}
+if (canPush && LIVE) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    if (Notification.permission === 'granted' && lget('ttb-push-on')) saveSub().catch(() => {});
+  }).catch(() => {});
+}
+if (NEEDLINK) $('linkov').classList.add('on');
+$('linkgo').onclick = () => {
+  const m = $('linkin').value.trim().match(LINK_RE);
+  if (!m) { $('linkin').value = ''; $('linkin').placeholder = 'That doesn’t look like your link'; return; }
+  lset('ttb-link', m[1] + '-' + m[2]); location.hash = m[1] + '-' + m[2]; location.reload();
+};
+renderNotif();
 applyWho(); beat(); maybeWelcome();
 }
 </script>
