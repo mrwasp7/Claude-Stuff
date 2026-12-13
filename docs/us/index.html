@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Until you're here</title>
-<meta name="claude:search" content="A shared countdown for two people in different cities, counting down to a flight landing. Both can see each other online, press and hold a heart together, send kisses and hugs, unlock timed love notes and build a shared to-do list. Warm cream page with purple and orange accents, made for phones.">
+<meta name="claude:search" content="A shared countdown for two people in different cities, counting down to a flight landing. Both can see each other online, press and hold a heart together, send good mornings, goodnights and hugs, trade a back-and-forth, unlock timed love notes and build a shared to-do list. Warm cream page with purple and orange accents, made for phones.">
 <meta name="theme-color" content="#fbf6ef">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -94,7 +94,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #heldtot{font-size:13px;color:var(--soft)}
 
 /* send */
-#send .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#send .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 #send .btns button{background:var(--met);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;transition:transform .12s}
 #send .btns button:active{transform:scale(.94)}
 #send .btns em{font-style:normal;font-size:28px;line-height:1.1}
@@ -180,7 +180,7 @@ body.him #share{display:block}
 <main>
   <div id="pv"><b>Preview</b> — not connected yet, so taps only show on this phone.
     <div class="row"><span style="align-self:center">View as:</span><button data-as="him">You</button><button data-as="her">Wanda</button></div>
-    <div class="row"><span style="align-self:center">Pretend the other one:</span><button id="fkiss">sends a kiss</button><button id="fhold">holds the heart</button><button id="fstat">taps flight status</button></div>
+    <div class="row"><span style="align-self:center">Pretend the other one:</span><button id="fkiss">sends love</button><button id="fhold">holds the heart</button><button id="fstat">taps flight status</button></div>
   </div>
 
   <header>
@@ -243,9 +243,10 @@ body.him #share{display:block}
   <section id="send">
     <h2 id="sendh">Send some love</h2>
     <div class="btns">
-      <button data-k="kiss"><em>💋</em>Kiss<small id="ck"></small></button>
+      <button data-k="greet"><em id="gem">☀️</em><span id="glab">Good morning</span><small id="cg"></small></button>
       <button data-k="hug"><em>🤗</em>Hug<small id="ch"></small></button>
       <button data-k="think"><em>💭</em>Thinking of you<small id="ct"></small></button>
+      <button data-k="ym"><em>❤️</em>Yo más<small id="cw"></small></button>
     </div>
   </section>
 
@@ -339,7 +340,10 @@ const NAMES = { // what each one is called by the other
 };
 const STAGES = [['🧳','Packing'],['🛫','At the airport'],['🎫','Boarded'],['✈️','In the air'],['🧡','Landed']];
 const STAGE_MSG = ['is packing 🧳','is at the airport 🛫','just boarded 🎫','is in the air ✈️','LANDED 🧡🧡🧡'];
-const KIND = {kiss:['💋','sent you a kiss'], hug:['🤗','sent you a big hug'], think:['💭','is thinking of you']};
+const KIND = {gm:['☀️','says good morning'], ga:['🌤️','says good afternoon'], gn:['🌙','says goodnight'], hug:['🤗','sent you a big hug'], think:['💭','is thinking of you'], ym:['❤️','says: Yo más'], kiss:['💋','sent you a kiss']};
+const GROUP = {gm:'greet', ga:'greet', gn:'greet', hug:'hug', think:'think', ym:'ym'}; // what each button counts
+const GREET = {gm:['☀️','Good morning'], ga:['🌤️','Good afternoon'], gn:['🌙','Goodnight']};
+const greetKind = () => { const h = +fmt(Date.now(), ZONE[who], {hour: 'numeric', hourCycle: 'h23'}); return h >= 4 && h < 12 ? 'gm' : h >= 12 && h < 18 ? 'ga' : 'gn'; };
 
 // ===== Who & where =====
 let ls = null; try { ls = window.localStorage; ls.setItem('_t','1'); } catch (e) { ls = null; }
@@ -462,7 +466,7 @@ function tick() {
     $('lead').textContent = 'She made it';
     if (!finaleShown) { finaleShown = true; lset('ttb-finale', '1'); $('finale').classList.add('on'); confetti(); }
   }
-  renderPresence(); holdTick(); renderReadNotes(true);
+  renderPresence(); holdTick(); renderReadNotes(true); renderGreet();
 }
 setInterval(tick, 1000);
 
@@ -524,24 +528,28 @@ function holdTick() {
 listeners.push(() => { const h = +get('/held/' + who) || 0; if (h > heldLocal) heldLocal = h; });
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
-// ===== Kisses, hugs, thinking of you =====
+// ===== Good morning/night, hugs, thinking of you, we got this =====
 document.querySelectorAll('#send [data-k]').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.k;
+  const k = b.dataset.k === 'greet' ? greetKind() : b.dataset.k;
   write('PUT', '/events/' + key(), {f: who, k, t: TS}); queueLove(k);
-  hearts(col(who), 7); buzz(10);
+  hearts(col(who), k === 'ym' ? 12 : 7); if (GROUP[k] === 'greet') floats(KIND[k][0], 6); buzz(10);
 }));
+function renderGreet() { const [em, l] = GREET[greetKind()]; if ($('glab').textContent !== l) { $('gem').textContent = em; $('glab').textContent = l; } }
 const seen = new Set(); let seeded = false;
 function renderEvents() {
   const ev = get('/events') || {};
-  const c = {him: {kiss: 0, hug: 0, think: 0}, her: {kiss: 0, hug: 0, think: 0}};
+  const z = () => ({greet: 0, hug: 0, think: 0, ym: 0}), c = {him: z(), her: z()};
+  const ymSeq = Object.keys(ev).sort().map(id => ev[id]).filter(e => e && e.k === 'ym');
+  let rally = ymSeq.length ? 1 : 0; for (let i = ymSeq.length - 1; i > 0 && ymSeq[i].f !== ymSeq[i - 1].f; i--) rally++;
+  const lastYm = ymSeq[ymSeq.length - 1];
   for (const id in ev) {
-    const e = ev[id]; if (!e || !c[e.f] || !(e.k in c[e.f])) continue;
-    c[e.f][e.k]++;
-    if (!seen.has(id)) { seen.add(id); if (seeded && e.f !== who) { const [em, txt] = KIND[e.k]; toast(em + ' ' + nameOf(e.f) + ' ' + txt, col(e.f)); hearts(col(e.f), e.k === 'hug' ? 18 : 12); buzz([20, 40, 20]); } }
+    const e = ev[id]; if (!e || !c[e.f] || !KIND[e.k]) continue;
+    if (GROUP[e.k]) c[e.f][GROUP[e.k]]++;
+    if (!seen.has(id)) { seen.add(id); if (seeded && e.f !== who) { const [em, txt] = KIND[e.k]; toast(em + ' ' + nameOf(e.f) + ' ' + txt, col(e.f)); hearts(col(e.f), e.k === 'hug' ? 18 : 12); if (e.k === 'ym') { toast((rally > 1 ? 'Back and forth ×' + rally + ' — ' : '') + 'your turn 😏', col(who)); } else if (GROUP[e.k] === 'greet') floats(em, 14); buzz([20, 40, 20]); } }
   }
   if (loaded) seeded = true;
   const o = other(), lab = n => 'you ' + c[who][n] + ' · ' + (o === 'her' ? 'her' : 'him') + ' ' + c[o][n];
-  $('ck').textContent = lab('kiss'); $('ch').textContent = lab('hug'); $('ct').textContent = lab('think');
+  $('cg').textContent = lab('greet'); $('ch').textContent = lab('hug'); $('ct').textContent = lab('think'); $('cw').textContent = !lastYm ? 'start it' : rally > 1 ? '×' + rally + ' · ' + (lastYm.f === who ? (o === 'her' ? 'her' : 'his') + ' turn' : 'your turn') : (lastYm.f === who ? (o === 'her' ? 'her' : 'his') + ' turn' : 'your turn');
 }
 
 // ===== Flight status =====
@@ -651,7 +659,7 @@ function maybeWelcome() {
   if (who !== 'her' || !loaded || lget('ttb-welcomed') || $('welcome').classList.contains('on')) return;
   const w = (get('/notes/him/welcome') || {}).x;
   $('wtitle').textContent = 'Hi ' + nameOf('her');
-  $('wmsg').textContent = w || "I made this for us, so we can count down together until you're here. Tap things, send me kisses, hold the heart with me.\n\nTe extraño mucho.";
+  $('wmsg').textContent = w || "I made this for us, so we can count down together until you're here. Tap things, say good morning, hold the heart with me.\n\nTe extraño mucho.";
   $('wfrom').textContent = '— your ' + nameOf('him') + ' 💜';
   $('welcome').classList.add('on');
 }
@@ -677,6 +685,13 @@ function hearts(c, n) {
     d.innerHTML = HEART(c); $('fx').appendChild(d); setTimeout(() => d.remove(), 5000);
   }
 }
+function floats(em, n) {
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'fh'; d.textContent = em;
+    d.style.cssText = 'left:' + (5 + Math.random() * 90) + '%;font-size:' + (22 + Math.random() * 22) + 'px;--x:' + (Math.random() * 80 - 40) + 'px;--r:' + (Math.random() * 40 - 20) + 'deg;--d:' + (2.4 + Math.random() * 2) + 's;animation-delay:' + (Math.random() * .7) + 's';
+    $('fx').appendChild(d); setTimeout(() => d.remove(), 5000);
+  }
+}
 function confetti() {
   for (let i = 0; i < 120; i++) {
     const d = document.createElement('div'); d.className = 'cf';
@@ -694,7 +709,7 @@ function toast(text, c) {
 document.querySelectorAll('#pv [data-as]').forEach(b => b.addEventListener('click', () => {
   holding = false; who = b.dataset.as; lset('ttb-as', who); presName = nameOf(other()); wasOn = null; lastStage = undefined; applyWho(); beat(); maybeWelcome();
 }));
-$('fkiss').onclick = () => write('PUT', '/events/' + key(), {f: other(), k: pick(['kiss', 'hug', 'think']), t: TS});
+$('fkiss').onclick = () => write('PUT', '/events/' + key(), {f: other(), k: pick(['gm', 'gn', 'hug', 'think', 'ym']), t: TS});
 $('fhold').onclick = () => {
   write('PATCH', '/presence/' + other(), {t: TS, v: true, h: true});
   setTimeout(() => write('PATCH', '/presence/' + other(), {t: TS, v: true, h: false}), 8000);
@@ -722,10 +737,10 @@ function relay(to, title, body) {
   return fetch(WORKER, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({room, to, title, body})}).then(r => r.json()).catch(() => null);
 }
 function notifyOther(title, body) { if (!isOn(other())) relay(other(), title, body); }
-const pending = {kiss: 0, hug: 0, think: 0}, flushT = {};
-const MANY = {kiss: n => 'sent you ' + n + ' kisses 💋', hug: n => 'sent you ' + n + ' hugs 🤗', think: n => 'is thinking of you (x' + n + ') 💭'};
+const pending = {}, flushT = {};
+const MANY = {hug: n => 'sent you ' + n + ' hugs 🤗', think: n => 'is thinking of you (x' + n + ') 💭'};
 function queueLove(k) {
-  pending[k]++;
+  pending[k] = (pending[k] || 0) + 1;
   const wait = (lastPush[k] || 0) + 120000 - Date.now();
   if (wait <= 0) flushLove(k); else if (!flushT[k]) flushT[k] = setTimeout(() => flushLove(k), wait);
 }
@@ -733,7 +748,7 @@ function flushLove(k) {
   flushT[k] = 0; const n = pending[k]; pending[k] = 0;
   if (!n || isOn(other())) return;
   lastPush[k] = Date.now(); lset('ttb-lastpush', JSON.stringify(lastPush));
-  notifyOther(nameOf(who) + ' ' + heartOf(who), n > 1 ? MANY[k](n) : KIND[k][1] + ' ' + KIND[k][0]);
+  notifyOther(nameOf(who) + ' ' + heartOf(who), n > 1 && MANY[k] ? MANY[k](n) : KIND[k][1] + ' ' + KIND[k][0]);
 }
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 async function saveSub() {
@@ -758,7 +773,7 @@ function renderNotif() {
   const o = nameOf(other());
   if (isIOS && !standalone) {
     $('nh').textContent = 'Get notified 🔔';
-    nb.innerHTML = '<p class="sub">So your phone buzzes when ' + esc(o) + ' sends a kiss or holds your hand, even when this is closed:</p><ol><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Us</b> from your Home Screen and tap <b>Turn on notifications</b> there.</li></ol>';
+    nb.innerHTML = '<p class="sub">So your phone buzzes when ' + esc(o) + ' says good morning or holds your hand, even when this is closed:</p><ol><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Us</b> from your Home Screen and tap <b>Turn on notifications</b> there.</li></ol>';
     return;
   }
   if (!canPush) { $('nh').textContent = 'Notifications'; nb.innerHTML = '<p class="sub">This browser can’t show notifications.</p>'; return; }
@@ -775,7 +790,7 @@ function renderNotif() {
     return;
   }
   $('nh').textContent = 'Get notified 🔔';
-  nb.innerHTML = '<p class="sub">Your phone will buzz when ' + esc(o) + ' sends a kiss or a hug, holds your hand' + (who === 'him' ? ', or updates her trip' : '') + ', and when a new love note opens at 7 AM.</p><div class="row"><button class="btn" id="non">Turn on notifications</button></div>';
+  nb.innerHTML = '<p class="sub">Your phone will buzz when ' + esc(o) + ' says good morning or goodnight, sends a hug, holds your hand' + (who === 'him' ? ', or updates her trip' : '') + ', and when a new love note opens at 7 AM.</p><div class="row"><button class="btn" id="non">Turn on notifications</button></div>';
   $('non').onclick = () => enablePush($('non'));
 }
 if (canPush && LIVE) {
