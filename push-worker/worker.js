@@ -90,9 +90,10 @@ function zoned(date, hour, tz) { // wall-clock hour on a date in a time zone -> 
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).formatToParts(u).map(x => [x.type, x.value]));
   return u - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - u);
 }
-async function currentTrip() {
-  const id = await db('GET', '/cur'); if (!id) return null;
-  const t = await db('GET', '/trips/' + id); return t && t.out && t.back ? {id, t} : null;
+async function currentTrip() { // the first trip that isn't over, as in the page
+  const T = (await db('GET', '/trips')) || {}, now = Date.now();
+  const id = Object.keys(T).filter(k => T[k] && T[k].out && T[k].back && now <= (T[k].cut || T[k].end + 48 * HOUR)).sort((a, b) => T[a].start - T[b].start)[0];
+  return id ? {id, t: T[id]} : null;
 }
 
 // ----- 7 AM love notes -----
@@ -108,7 +109,7 @@ async function notes(now) {
 
 async function check() {
   const out = [], t = async (n, f) => { try { out.push('✅ ' + n + ': ' + await f()); } catch (e) { out.push('❌ ' + n + ': ' + e.message); } };
-  await t('Database', async () => { const c = await currentTrip(); if (!c) throw new Error('no trip yet'); return c.t.title; });
+  await t('Database', async () => { const c = await currentTrip(); if (!c) throw new Error('no upcoming trip'); return c.t.title; });
   for (const w of ['him', 'her']) await t('Notifications for ' + w, async () => { const n = Object.keys((await db('GET', '/push/' + w)) || {}).length; if (!n) throw new Error('no phones'); return n + ' device(s)'; });
   await t('Timer', async () => { const k = await db('GET', '/tick'); if (!k) throw new Error('has not run yet'); const m = Math.round((Date.now() - k) / MIN); if (m > 23 * 60) throw new Error('last ran ' + m + ' min ago'); return 'ran ' + m + ' min ago'; });
   return out.join('\n');

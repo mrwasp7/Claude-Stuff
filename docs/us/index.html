@@ -340,7 +340,7 @@ textarea{min-height:84px;resize:vertical}
 <script>
 {
 // ===== Settings =====
-const VERSION = '5'; // keep in step with version.txt so open phones pick up new releases
+const VERSION = '6'; // keep in step with version.txt so open phones pick up new releases
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const WORKER = 'https://jw-push.mrwasp7.workers.dev'; // push relay (Cloudflare Worker)
 const VAPID_PUB = 'BGxzLdofDFhDG852qgjBzjkVMk-tDGD38PD_RuYSqgaskCRhX9WtLpQ14O1kv60G_yZg-Bfcdf-a4691uZmknVQ';
@@ -434,54 +434,67 @@ if (LIVE) {
 }
 
 // ===== Trips =====
-const cur = () => get('/cur') || '';
+const ended = t => Date.now() > (t.cut || t.end + 2 * DAY);
+const byStart = () => { const T = get('/trips') || {}; return Object.keys(T).filter(id => T[id]).sort((a, b) => T[a].start - T[b].start).map(id => [id, T[id]]); };
+// The current trip is the first one that isn't over, so the app moves on to the next by itself
+const cur = () => { const T = byStart(), c = T.find(x => !ended(x[1])) || T[T.length - 1]; return c ? c[0] : ''; };
 const trip = () => get('/trips/' + cur()) || null;
 const td = (id = cur()) => '/td/' + id;
+// Legs have dep/arr when the flight is known. Otherwise they only have a day, and the traveler's taps say when
+const tap = leg => get(td() + '/status/' + leg) || {};
+const dayOf = f => zoned(f.day, 0, (AIR[f.to] || {tz: ZONE.him}).tz);
+const byTap = (leg, from) => { const d = dayOf(trip()[leg]), s = tap(leg); return s.s >= from ? Math.min(d + DAY, Math.max(d, s.t || 0)) : d + DAY; };
+const arrAt = leg => trip()[leg].arr || byTap(leg, 4);
+const depAt = leg => trip()[leg].dep || byTap(leg, 2);
 function phase() {
   const t = trip(); if (!t || !t.out || !t.back) return 'none';
   const now = Date.now();
-  if (now < trip().out.arr) return 'before';
-  if (now < t.back.dep) return 'together';
-  return now < trip().back.arr ? 'home' : 'after';
+  if (now < arrAt('out')) return t.out.arr || now < dayOf(t.out) ? 'before' : 'today';
+  if (now < depAt('back')) return 'together';
+  return now < arrAt('back') ? 'home' : 'after';
 }
-const legOf = ph => ph === 'before' ? 'out' : 'back';
+const legOf = ph => ph === 'before' || ph === 'today' ? 'out' : 'back';
 
 // ===== Countdown + flight =====
+let lastCur = '';
 function tick() {
+  if (loaded && cur() !== lastCur) { lastCur = cur(); if (lastCur && get('/cur') !== lastCur) write('PUT', '/cur', lastCur); renderAll(); }
   const now = Date.now(), ph = loaded ? phase() : 'none', t = trip(), her = who === 'her';
   $('clocks').textContent = '💜 ' + fmt(now, ZONE.him, TM) + '  ·  🧡 ' + fmt(now, ZONE.her, TM);
   $('digits').hidden = ph !== 'before'; $('cap').classList.toggle('lg', ph !== 'before');
   const mine = t && t.who === who; // is this phone the one flying?
+  const city = t && t.out ? (AIR[t.out.to] || {}).city || t.out.to : '';
   if (ph === 'before') {
-    const at = trip().out.arr, left = Math.max(0, at - now), s = Math.floor(left / 1000);
+    const at = t.out.arr || dayOf(t.out), left = Math.max(0, at - now), s = Math.floor(left / 1000);
     $('dd').textContent = Math.floor(s / 86400); $('dh').textContent = two(Math.floor(s % 86400 / 3600));
     $('dm').textContent = two(Math.floor(s % 3600 / 60)); $('ds').textContent = two(s % 60);
-    const city = (AIR[t.out.to] || {}).city || t.out.to;
-    $('cap').textContent = mine ? 'until I land in ' + city : 'until ' + tripName + ' lands in ' + city;
+    const day = t.out.arr ? '' : 'the day ';
+    $('cap').textContent = 'until ' + day + (mine ? 'I land in ' : tripName + ' lands in ') + city;
     $('hero').classList.toggle('soon', left < HOUR);
   } else {
     $('hero').classList.remove('soon');
-    $('cap').textContent = !loaded ? '…' : ph === 'together' ? 'Together 💜🧡' : ph === 'home' ? (mine ? 'Flying home' : tripName + ' is flying home') : 'Until next time 💜🧡';
+    $('cap').textContent = !loaded ? '…' : ph === 'today' ? (mine ? 'I land in ' : tripName + ' lands in ') + city + ' today ' + heartOf(t.who) : ph === 'together' ? 'Together 💜🧡' : ph === 'home' ? (mine ? 'Flying home' : tripName + ' is flying home') : 'Until next time 💜🧡';
   }
-  if (ph === 'together' && now - trip().out.arr < 12 * HOUR && !lget('ttb-finale-' + cur())) { lset('ttb-finale-' + cur(), '1'); $('finale').classList.add('on'); confetti(); }
+  if (ph === 'together' && now - arrAt('out') < 12 * HOUR && !lget('ttb-finale-' + cur())) { lset('ttb-finale-' + cur(), '1'); $('finale').classList.add('on'); confetti(); }
   renderFlight(ph, now); renderPresence(); holdTick(); renderReadNotes(true); renderGreet();
 }
 let tripName = nameOf(other());
 function renderFlight(ph, now) {
   const t = trip(), leg = legOf(ph);
-  const landedLately = ph === 'together' && now - trip().out.arr < 3 * HOUR ? 'out' : ph === 'after' && now - trip().back.arr < 3 * HOUR ? 'back' : null;
+  const landedLately = ph === 'together' && now - arrAt('out') < 3 * HOUR ? 'out' : ph === 'after' && now - arrAt('back') < 3 * HOUR ? 'back' : null;
   const use = landedLately || leg;
-  const show = ph === 'before' || ph === 'home' || !!landedLately || (ph === 'together' && t.back.dep - now < DAY);
+  const show = ph === 'before' || ph === 'today' || ph === 'home' || !!landedLately || (ph === 'together' && depAt('back') - now < DAY);
   $('fl').hidden = !show; if (!show) return;
   const f = t[use], A = AIR[f.from] || {tz: ZONE.him}, B = AIR[f.to] || {tz: ZONE.her};
   const c = col(t.who); $('fl').style.setProperty('--tc', c); $('fl').style.setProperty('--tt', tint(t.who));
-  $('fno').textContent = f.fn + ' · ' + fmt(f.dep, A.tz, {weekday: 'short', month: 'short', day: 'numeric'});
-  $('fsl').textContent = fmt(f.dep, A.tz, TM) + ' → ' + fmt(f.arr, B.tz, TM);
-  $('fa').textContent = f.from; $('fat').textContent = fmt(f.dep, A.tz, TM);
-  $('fb').textContent = f.to; $('fbt').textContent = fmt(f.arr, B.tz, TM);
-  const pct = Math.max(0, Math.min(1, (now - f.dep) / (f.arr - f.dep))); // by the schedule
+  const wd = {weekday: 'short', month: 'short', day: 'numeric'}, at = (x, z, city) => x ? fmt(x, z, TM) : city || '';
+  $('fno').textContent = f.dep ? f.fn + ' · ' + fmt(f.dep, A.tz, wd) : fmt(Date.parse(f.day), 'UTC', wd);
+  $('fsl').textContent = f.dep ? at(f.dep, A.tz) + ' → ' + at(f.arr, B.tz) : f.from + ' → ' + f.to;
+  $('fa').textContent = f.from; $('fat').textContent = at(f.dep, A.tz, A.city);
+  $('fb').textContent = f.to; $('fbt').textContent = at(f.arr, B.tz, B.city);
+  const pct = f.dep ? Math.max(0, Math.min(1, (now - f.dep) / (f.arr - f.dep))) : 0; // by the schedule
   $('tfill').style.width = pct * 100 + '%'; $('tdot').style.left = pct * 100 + '%';
-  $('fl').classList.toggle('slim', now < f.dep); renderSteps(use, t);
+  $('fl').classList.toggle('slim', !f.dep || now < f.dep); renderSteps(use, t);
 }
 let stepKey = '', lastStage = {};
 const stageOf = leg => { const s = get(td() + '/status/' + leg + '/s'); return typeof s === 'number' ? s : -1; };
@@ -606,13 +619,13 @@ function renderEvents() {
 
 // ===== Love notes for the current trip =====
 const slots = t => (t.days || []).map(d => ({id: d, day: d})).concat([{id: 'land'}]);
-const unlock = (sl, rcpt) => sl.id === 'land' ? trip().out.arr : zoned(sl.day, 7, ZONE[rcpt]);
+const unlock = (sl, rcpt) => sl.id === 'land' ? arrAt('out') : zoned(sl.day, 7, ZONE[rcpt]);
 const dayName = d => fmt(Date.parse(d), 'UTC', {weekday: 'long'}) + (d.slice(5) === '12-25' ? ' · Christmas 🎄' : '');
 const landLabel = (t, w) => t.who === w ? 'When I land' : 'When ' + tripName + ' lands';
 const slotLabel = (sl, t) => sl.day ? dayName(sl.day) : landLabel(t, who);
 function until(t) {
   const m = Math.ceil((t - Date.now()) / MIN); if (m < 60) return m + 'm';
-  const h = Math.floor(m / 60); return h < 24 ? h + 'h ' + (m % 60) + 'm' : fmt(t, ZONE[who], {weekday: 'short', hour: 'numeric'});
+  const h = Math.floor(m / 60); return h < 24 ? h + 'h ' + (m % 60) + 'm' : fmt(t, ZONE[who], h < 144 ? {weekday: 'short', hour: 'numeric'} : {month: 'short', day: 'numeric'});
 }
 let readSet; const loadRead = () => { try { readSet = new Set(JSON.parse(lget('ttb-read-' + who) || '[]')); } catch (e) { readSet = new Set(); } }; loadRead();
 const noteKey = (id, n) => cur() + ':' + id + ':' + n.x.length;
@@ -795,8 +808,8 @@ const OLD_DAYS = {welcome: 'Open me first', d13: 'Sunday', d14: 'Monday', d15: '
 const dates = t => { const o = {month: 'short', day: 'numeric'}; return fmt(t.start, 'UTC', o) + ' – ' + fmt(t.end, 'UTC', o) + ', ' + fmt(t.end, 'UTC', {year: 'numeric'}); };
 // where a trip's notes and list live: the first trip predates /td and stays at its original paths
 const at = (id, t, k) => get((t.old ? '' : td(id)) + '/' + k) || {};
-const ended = t => Date.now() > (t.cut || t.end + 2 * DAY);
-function sortedTrips() { const T = get('/trips') || {}; return Object.keys(T).filter(id => T[id]).sort((a, b) => T[b].start - T[a].start).map(id => [id, T[id]]); }
+// what's coming, soonest first, then past trips, latest first
+const sortedTrips = () => { const T = byStart(); return T.filter(x => !ended(x[1])).concat(T.filter(x => ended(x[1])).reverse()); };
 function stats(id, t, prev) {
   const from = prev ? prev[1].cut || 0 : 0, n = {hug: 0, think: 0, greet: 0, ym: 0, kiss: 0}, ev = get('/events') || {};
   for (const i in ev) { const e = ev[i]; if (!e || !(e.t > from && e.t <= (t.cut || Infinity))) continue; const g = e.k === 'kiss' ? 'kiss' : GROUP[e.k]; if (g) n[g]++; }
@@ -806,15 +819,15 @@ function stats(id, t, prev) {
 let tripsKey = '';
 function renderTrips() {
   if (page !== 'trips' || uploading || document.activeElement && document.activeElement.classList.contains('t')) return;
-  const T = sortedTrips(), ph = get('/photos') || {}, now = Date.now();
-  const html = T.map(([id, t], i) => {
+  const T = sortedTrips(), chrono = byStart(), ph = get('/photos') || {}, now = Date.now();
+  const html = T.map(([id, t]) => {
     const started = now >= t.start, notes = at(id, t, 'notes'), list = at(id, t, 'list'), past = ended(t);
     const pics = Object.keys(ph).filter(p => ph[p] && ph[p].trip === id).sort();
     const nrows = !past ? [] : ['him', 'her'].flatMap(w => Object.keys(notes[w] || {}).filter(s => notes[w][s] && notes[w][s].x).map(s => ({w, s, l: t.old ? OLD_DAYS[s] || s : s === 'land' ? 'The landing' : dayName(s)})));
     const order = Object.keys(OLD_DAYS); nrows.sort((a, b) => t.old ? order.indexOf(a.s) - order.indexOf(b.s) : a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
     const items = past ? Object.keys(list).sort().map(k => list[k]).filter(Boolean) : [];
     return '<section class="card trip" data-id="' + esc(id) + '"><input type="text" class="t" aria-label="Trip name" maxlength="60" value="' + esc(t.title) + '"><p class="sub">' + esc(dates(t)) + '</p>'
-      + (started ? '<div class="stats">' + stats(id, t, T[i + 1]).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + photoGrid(pics)
+      + (started ? '<div class="stats">' + stats(id, t, chrono[chrono.findIndex(x => x[0] === id) - 1]).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + (started || pics.length || id === cur() ? photoGrid(pics) : '')
       + (nrows.length ? '<details' + (openD.has(id + 'n') ? ' open' : '') + ' data-d="' + esc(id) + 'n"><summary>Love notes</summary><div class="nlist">' + nrows.map(r => '<button class="note" data-w="' + r.w + '" data-s="' + esc(r.s) + '"><em style="background:' + tint(r.w) + '">' + heartOf(r.w) + '</em><div><b>' + esc(r.l) + '</b></div></button>').join('') + '</div></details>' : '')
       + (items.length ? '<details' + (openD.has(id + 'l') ? ' open' : '') + ' data-d="' + esc(id) + 'l"><summary>To do</summary>' + items.map(x => '<p class="li" style="--c:' + col(x.by) + '"><b>' + (x.d ? '✓' : '○') + '</b> ' + esc(x.x) + '</p>').join('') + '</details>' : '')
       + '</section>';
@@ -969,7 +982,7 @@ async function runSetup() {
     const o = JSON.parse(new TextDecoder().decode(unb64u(s)));
     for (const id in o.trips) if (!get('/trips/' + id) || id === o.cur) if (!await write('PUT', '/trips/' + id, o.trips[id])) throw 0;
     if (!await write('PUT', '/cur', o.cur)) throw 0;
-    toast('Trip added ✈️', col(who));
+    toast(Object.keys(o.trips).length > 1 ? 'Trips added ✈️' : 'Trip added ✈️', col(who));
   } catch (e) { toast('Trip didn’t save — open the link again', 'var(--soft)'); }
 }
 
