@@ -1,0 +1,17 @@
+name = "altar-songs"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+
+[[rules]]
+type = "Data"
+globs = ["**/*.png"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "altar-songs"
+database_id = "00000000-0000-0000-0000-000000000000" # local testing only; the live id is in the Cloudflare dashboard
