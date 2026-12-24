@@ -340,7 +340,7 @@ textarea{min-height:84px;resize:vertical}
 <script>
 {
 // ===== Settings =====
-const VERSION = '6'; // keep in step with version.txt so open phones pick up new releases
+const VERSION = '7'; // keep in step with version.txt so open phones pick up new releases
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const WORKER = 'https://jw-push.mrwasp7.workers.dev'; // push relay (Cloudflare Worker)
 const VAPID_PUB = 'BGxzLdofDFhDG852qgjBzjkVMk-tDGD38PD_RuYSqgaskCRhX9WtLpQ14O1kv60G_yZg-Bfcdf-a4691uZmknVQ';
@@ -442,8 +442,8 @@ const trip = () => get('/trips/' + cur()) || null;
 const td = (id = cur()) => '/td/' + id;
 // Legs have dep/arr when the flight is known. Otherwise they only have a day, and the traveler's taps say when
 const tap = leg => get(td() + '/status/' + leg) || {};
-const dayOf = f => zoned(f.day, 0, (AIR[f.to] || {tz: ZONE.him}).tz);
-const byTap = (leg, from) => { const d = dayOf(trip()[leg]), s = tap(leg); return s.s >= from ? Math.min(d + DAY, Math.max(d, s.t || 0)) : d + DAY; };
+const dayOf = f => zoned(f.day, 0, (AIR[trip().out.to] || {tz: ZONE.him}).tz); // starts where the visit is, ends at midnight Pacific
+const byTap = (leg, from) => { const f = trip()[leg], d = dayOf(f), end = zoned(f.day, 0, ZONE.him) + DAY, s = tap(leg); return s.s >= from ? Math.min(end, Math.max(d, s.t || 0)) : end; };
 const arrAt = leg => trip()[leg].arr || byTap(leg, 4);
 const depAt = leg => trip()[leg].dep || byTap(leg, 2);
 function phase() {
@@ -503,18 +503,22 @@ function renderSteps(leg, t) {
   $('steps').dataset.leg = leg;
   $('steps').innerHTML = STAGES.map(([em, l], i) => '<button data-s="' + i + '" class="' + (i < c ? 'done' : i === c ? 'cur done' : '') + '"' + (t.who === who ? '' : ' disabled') + '><em>' + em + '</em>' + l + '</button>').join('');
 }
+let stepAt = 0;
 $('steps').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'), t = trip(); if (!b || !t || t.who !== who) return;
-  hearts(col(who), 6);
-  write('PUT', td() + '/status/' + $('steps').dataset.leg, {s: +b.dataset.s, t: TS}).then(ok => {
-    if (ok) notifyOther(nameOf(who) + ' ' + heartOf(who), STAGE_MSG[+b.dataset.s]); else toast('No signal — tap it again later', 'var(--soft)');
+  const leg = $('steps').dataset.leg, path = td() + '/status/' + leg, was = get(path), undo = +b.dataset.s === stageOf(leg), s = +b.dataset.s - (undo ? 1 : 0);
+  if (undo && Date.now() - stepAt < 700) return; stepAt = Date.now(); // a double tap counts once
+  if (!undo) hearts(col(who), 6);
+  (s < 0 ? write('DELETE', path) : write('PUT', path, {s, t: TS})).then(ok => {
+    if (!ok) { setAt(path, was); changed(); toast('No signal — tap it again later', 'var(--soft)'); }
+    else if (!undo) notifyOther(nameOf(who) + ' ' + heartOf(who), STAGE_MSG[s]);
   });
 });
 function watchStages() {
   const t = trip(); if (!loaded || !t) return;
   for (const leg of ['out', 'back']) {
     const k = cur() + leg, s = stageOf(leg);
-    if (k in lastStage && s !== lastStage[k] && s >= 0 && t.who !== who) { toast(nameOf(t.who) + ' ' + STAGE_MSG[s], col(t.who)); hearts(col(t.who), s === 4 ? 30 : 10); buzz([40, 60, 40]); }
+    if (k in lastStage && s > lastStage[k] && t.who !== who) { toast(nameOf(t.who) + ' ' + STAGE_MSG[s], col(t.who)); hearts(col(t.who), s === 4 ? 30 : 10); buzz([40, 60, 40]); }
     lastStage[k] = s;
   }
 }
