@@ -86,7 +86,6 @@ nav [data-n]::after{content:attr(data-n);box-sizing:border-box;position:absolute
 #digits span{font-size:13px;font-weight:800}
 #clocks{font-size:13px;color:var(--soft);font-weight:700;margin-top:10px}
 #fl .top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800}
-#fl .top a{color:var(--soft);font-weight:700}
 #bdadd{align-self:flex-end;margin-bottom:auto;min-height:44px;min-width:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;background:rgba(0,0,0,.6);color:#fff}
 #bdadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bdadd span{display:none}#bdadd.empty{align-self:center;margin:auto;padding:0 20px;min-height:52px;background:var(--duo)}#bdadd.empty span{display:inline}
@@ -97,9 +96,7 @@ nav [data-n]::after{content:attr(data-n);box-sizing:border-box;position:absolute
 .ends{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .ends small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
 .ends div:last-child{text-align:end}
-#fl #fsl{display:none}#fl.slim{padding:13px 18px}#fl.slim #fsl{display:block}#fl.slim #flink,#fl.slim .track,#fl.slim .ends{display:none}
-#flive{text-align:center;font-size:14px;font-weight:800;color:var(--tc);margin-top:8px}
-#flsrc{text-align:center;font-size:13px;color:var(--soft)}
+#fl #fsl{display:none}#fl.slim{padding:13px 18px}#fl.slim #fsl{display:block}#fl.slim .track,#fl.slim .ends{display:none}
 #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
 #steps button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--soft);padding:4px 0;line-height:1.1}
 #steps em{font-style:normal;font-size:19px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--line);filter:grayscale(1);opacity:.6}
@@ -248,12 +245,10 @@ textarea{min-height:84px;resize:vertical}
       <p id="clocks"></p>
     </section>
     <section class="card" id="fl" hidden>
-      <div class="top"><span id="fno"></span><span id="fsl"></span><a id="flink" target="_blank" rel="noopener">Gates &amp; delays ›</a></div>
+      <div class="top"><span id="fno"></span><span id="fsl"></span></div>
       <div class="track"><div class="fill" id="tfill"></div><div class="pl" id="tdot">✈️</div></div>
       <div class="ends"><div><span id="fa"></span><small id="fat"></small></div><div><span id="fb"></span><small id="fbt"></small></div></div>
-      <p id="flive" hidden></p>
-      <p id="flsrc" hidden>Live data: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a></p>
-      <div id="steps" hidden></div>
+      <div id="steps"></div>
     </section>
   </div>
 
@@ -345,7 +340,7 @@ textarea{min-height:84px;resize:vertical}
 <script>
 {
 // ===== Settings =====
-const VERSION = '3'; // keep in step with version.txt so open phones pick up new releases
+const VERSION = '4'; // keep in step with version.txt so open phones pick up new releases
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const WORKER = 'https://jw-push.mrwasp7.workers.dev'; // push relay (Cloudflare Worker)
 const VAPID_PUB = 'BGxzLdofDFhDG852qgjBzjkVMk-tDGD38PD_RuYSqgaskCRhX9WtLpQ14O1kv60G_yZg-Bfcdf-a4691uZmknVQ';
@@ -442,20 +437,12 @@ if (LIVE) {
 const cur = () => get('/cur') || '';
 const trip = () => get('/trips/' + cur()) || null;
 const td = (id = cur()) => '/td/' + id;
-const live = leg => get(td() + '/live/' + leg) || {};
-const isLive = L => L.s === 'air' && Date.now() - (L.t || 0) < 20 * MIN;
-function effArr(leg) { // best known arrival: actual, then estimated, then scheduled
-  const f = trip()[leg], L = live(leg);
-  if (L.s === 'landed' && L.on) return L.on;
-  if (L.s === 'air' && L.eta) return Math.max(L.eta, isLive(L) ? Date.now() + MIN : 0);
-  return f.arr;
-}
 function phase() {
   const t = trip(); if (!t || !t.out || !t.back) return 'none';
   const now = Date.now();
-  if (now < effArr('out')) return 'before';
-  if (now < t.back.dep && live('back').s !== 'air') return 'together';
-  return now < effArr('back') ? 'home' : 'after';
+  if (now < trip().out.arr) return 'before';
+  if (now < t.back.dep) return 'together';
+  return now < trip().back.arr ? 'home' : 'after';
 }
 const legOf = ph => ph === 'before' ? 'out' : 'back';
 
@@ -466,7 +453,7 @@ function tick() {
   $('digits').hidden = ph !== 'before'; $('cap').classList.toggle('lg', ph !== 'before');
   const mine = t && t.who === who; // is this phone the one flying?
   if (ph === 'before') {
-    const at = effArr('out'), left = Math.max(0, at - now), s = Math.floor(left / 1000);
+    const at = trip().out.arr, left = Math.max(0, at - now), s = Math.floor(left / 1000);
     $('dd').textContent = Math.floor(s / 86400); $('dh').textContent = two(Math.floor(s % 86400 / 3600));
     $('dm').textContent = two(Math.floor(s % 3600 / 60)); $('ds').textContent = two(s % 60);
     const city = (AIR[t.out.to] || {}).city || t.out.to;
@@ -476,37 +463,25 @@ function tick() {
     $('hero').classList.remove('soon');
     $('cap').textContent = !loaded ? '…' : ph === 'together' ? 'Together 💜🧡' : ph === 'home' ? (mine ? 'Flying home' : tripName + ' is flying home') : 'Until next time 💜🧡';
   }
-  if (ph === 'together' && now - effArr('out') < 12 * HOUR && !lget('ttb-finale-' + cur())) { lset('ttb-finale-' + cur(), '1'); $('finale').classList.add('on'); confetti(); }
+  if (ph === 'together' && now - trip().out.arr < 12 * HOUR && !lget('ttb-finale-' + cur())) { lset('ttb-finale-' + cur(), '1'); $('finale').classList.add('on'); confetti(); }
   renderFlight(ph, now); renderPresence(); holdTick(); renderReadNotes(true); renderGreet();
 }
-let tripName = nameOf(other()), lastPoll = 0;
+let tripName = nameOf(other());
 function renderFlight(ph, now) {
   const t = trip(), leg = legOf(ph);
-  const landedLately = ph === 'together' && now - effArr('out') < 3 * HOUR ? 'out' : ph === 'after' && now - effArr('back') < 3 * HOUR ? 'back' : null;
+  const landedLately = ph === 'together' && now - trip().out.arr < 3 * HOUR ? 'out' : ph === 'after' && now - trip().back.arr < 3 * HOUR ? 'back' : null;
   const use = landedLately || leg;
   const show = ph === 'before' || ph === 'home' || !!landedLately || (ph === 'together' && t.back.dep - now < DAY);
   $('fl').hidden = !show; if (!show) return;
-  const f = t[use], L = live(use), A = AIR[f.from] || {tz: ZONE.him}, B = AIR[f.to] || {tz: ZONE.her};
+  const f = t[use], A = AIR[f.from] || {tz: ZONE.him}, B = AIR[f.to] || {tz: ZONE.her};
   const c = col(t.who); $('fl').style.setProperty('--tc', c); $('fl').style.setProperty('--tt', tint(t.who));
   $('fno').textContent = f.fn + ' · ' + fmt(f.dep, A.tz, {weekday: 'short', month: 'short', day: 'numeric'});
-  $('flink').href = 'https://www.flightaware.com/live/flight/' + encodeURIComponent(f.cs || f.fn);
   $('fsl').textContent = fmt(f.dep, A.tz, TM) + ' → ' + fmt(f.arr, B.tz, TM);
-  $('fa').textContent = f.from; $('fat').textContent = fmt(L.off || f.dep, A.tz, TM);
-  $('fb').textContent = f.to; $('fbt').textContent = fmt(L.on || (L.s === 'air' && L.eta) || f.arr, B.tz, TM);
-  const real = L.s === 'air' || L.s === 'landed' || L.s === 'taxi';
-  let pct = L.s === 'landed' ? 1 : L.s === 'air' ? L.dFrom / (L.dFrom + L.dTo) : now > f.dep && L.s !== 'taxi' ? Math.min(1, (now - f.dep) / (f.arr - f.dep)) : 0;
-  if (landedLately) pct = 1;
+  $('fa').textContent = f.from; $('fat').textContent = fmt(f.dep, A.tz, TM);
+  $('fb').textContent = f.to; $('fbt').textContent = fmt(f.arr, B.tz, TM);
+  const pct = Math.max(0, Math.min(1, (now - f.dep) / (f.arr - f.dep))); // by the schedule
   $('tfill').style.width = pct * 100 + '%'; $('tdot').style.left = pct * 100 + '%';
-  const msg = L.s === 'landed' ? 'Landed ' + fmt(L.on, B.tz, TM)
-    : L.s === 'air' ? (isLive(L) ? ['In the air', L.alt ? Number(L.alt).toLocaleString('en-US') + ' ft' : '', L.gs ? Math.round(L.gs * 1.151) + ' mph' : ''].filter(Boolean).join(' · ') : 'In the air · last seen ' + ago(L.t))
-    : L.s === 'taxi' ? 'Taxiing' : now > f.dep && now < f.arr ? 'On schedule time · no live signal yet' : '';
-  $('flive').textContent = msg; $('flive').hidden = !msg; $('flsrc').hidden = !real;
-  const inWin = now > f.dep - DAY; $('steps').hidden = !inWin; $('fl').classList.toggle('slim', !inWin);
-  if (inWin) renderSteps(use, t);
-  // while someone is watching, ask the relay for a fresher position than its 5-minute check
-  if (LIVE && visible && now > f.dep - 30 * MIN && L.s !== 'landed' && now < f.arr + 4 * HOUR && now - lastPoll > 30000) {
-    lastPoll = now; fetch(WORKER, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({room, op: 'live'})}).catch(() => {});
-  }
+  $('fl').classList.toggle('slim', now < f.dep); renderSteps(use, t);
 }
 let stepKey = '', lastStage = {};
 const stageOf = leg => { const s = get(td() + '/status/' + leg + '/s'); return typeof s === 'number' ? s : -1; };
@@ -517,8 +492,10 @@ function renderSteps(leg, t) {
 }
 $('steps').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'), t = trip(); if (!b || !t || t.who !== who) return;
-  write('PUT', td() + '/status/' + $('steps').dataset.leg, {s: +b.dataset.s, t: TS}); hearts(col(who), 6);
-  notifyOther(nameOf(who) + ' ' + heartOf(who), STAGE_MSG[+b.dataset.s]);
+  hearts(col(who), 6);
+  write('PUT', td() + '/status/' + $('steps').dataset.leg, {s: +b.dataset.s, t: TS}).then(ok => {
+    if (ok) notifyOther(nameOf(who) + ' ' + heartOf(who), STAGE_MSG[+b.dataset.s]); else toast('No signal — tap it again later', 'var(--soft)');
+  });
 });
 function watchStages() {
   const t = trip(); if (!loaded || !t) return;
@@ -629,7 +606,7 @@ function renderEvents() {
 
 // ===== Love notes for the current trip =====
 const slots = t => (t.days || []).map(d => ({id: d, day: d})).concat([{id: 'land'}]);
-const unlock = (sl, rcpt) => sl.id === 'land' ? effArr('out') : zoned(sl.day, 7, ZONE[rcpt]);
+const unlock = (sl, rcpt) => sl.id === 'land' ? trip().out.arr : zoned(sl.day, 7, ZONE[rcpt]);
 const dayName = d => fmt(Date.parse(d), 'UTC', {weekday: 'long'}) + (d.slice(5) === '12-25' ? ' · Christmas 🎄' : '');
 const landLabel = (t, w) => t.who === w ? 'When I land' : 'When ' + tripName + ' lands';
 const slotLabel = (sl, t) => sl.day ? dayName(sl.day) : landLabel(t, who);

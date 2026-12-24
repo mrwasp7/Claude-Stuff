@@ -1,8 +1,7 @@
 // Relay for the "Until you're here" app (docs/us). Runs as a free Cloudflare Worker.
 //  - sends Web Push notifications the page asks for
-//  - every 5 minutes (cron "*/5 * * * *"): announces 7 AM love notes and follows the plane on
-//    travel days
-// Trip dates and flights live in the private database, never in this repo.
+//  - on its timer (cron "*/5 * * * *"), announces 7 AM love notes
+// Trip dates live in the private database, never in this repo.
 //
 // Before deploying, fill in the placeholders (the filled copy is not kept in the repo).
 // Health check: open https://<worker>/?check=<room>
@@ -10,12 +9,10 @@ const ROOM = '__ROOM__';
 const VAPID = __VAPID__; // {jwk:{kty,crv,x,y,d}, pub:'base64url'}
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const ORIGIN = 'https://mrwasp7.github.io';
-const CRON = '*/5 * * * *';
 const PUSH_HOSTS = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
 const NAMES = {her: ['princesa', 'baby girl', 'mi amor', 'mi vida'], him: ['babyboy', 'babyboy', 'Superman', 'honey', 'my love']};
 const HEART = {him: '💜', her: '🧡'};
 const ZONE = {her: 'America/Chicago', him: 'America/Los_Angeles'};
-const AIR = {SMF: {lat: 38.6954, lon: -121.5908, tz: 'America/Los_Angeles'}, DFW: {lat: 32.8998, lon: -97.0403, tz: 'America/Chicago'}};
 const MIN = 60000, HOUR = 3600000;
 
 const enc = new TextEncoder();
@@ -109,60 +106,11 @@ async function notes(now) {
   }
 }
 
-// ----- The plane -----
-const FEEDS = {'adsb.fi': 'https://opendata.adsb.fi/api/v2/callsign/', 'adsb.lol': 'https://api.adsb.lol/v2/callsign/', 'airplanes.live': 'https://api.airplanes.live/v2/callsign/'};
-async function ask(url) {
-  const r = await fetch(url, {headers: {'User-Agent': 'personal-trip-tracker', Accept: 'application/json'}, signal: AbortSignal.timeout(6000)});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json(); return j.ac || j.aircraft || [];
-}
-async function planes(cs) {
-  for (const u of Object.values(FEEDS)) { try { const a = await ask(u + cs); if (a.length) return a; } catch (e) {} }
-  return [];
-}
-function nm(a, b) { // great-circle distance, nautical miles
-  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
-  return 2 * 3440.065 * Math.asin(Math.sqrt(h));
-}
-export function step(prev, list, f, now) { // next known state of a flight, given what the feed shows
-  const A = AIR[f.from], B = AIR[f.to], D = nm(A, B), L = Object.assign({s: 'sched'}, prev, {chk: now});
-  const a = list.find(x => (x.flight || '').trim() === f.cs && typeof x.lat === 'number' && typeof x.lon === 'number' && (x.seen_pos || 0) < 180
-    && nm(A, x) + nm(x, B) < D * 1.25 + 60); // same number on another route is not our plane
-  if (a) {
-    const dFrom = Math.round(nm(A, a)), dTo = Math.round(nm(a, B)), ground = a.alt_baro === 'ground', gs = a.gs || 0;
-    if (!ground) {
-      const v = dFrom < 150 ? Math.max(gs, 430) : Math.max(gs, 120); // climbing speed would make the estimate far too late
-      Object.assign(L, {s: 'air', off: L.off || now, t: now, lat: a.lat, lon: a.lon, alt: typeof a.alt_baro === 'number' ? a.alt_baro : 0, gs, dFrom, dTo, eta: Math.round(now + dTo / v * HOUR + Math.min(12, dTo * .12) * MIN)});
-    } else if (dTo < 8 && (L.s === 'air' || now > f.dep + 2 * HOUR)) Object.assign(L, {s: 'landed', on: now, off: L.off || f.dep, t: now});
-    else if (dFrom < 8 && L.s !== 'air' && gs > 3) Object.assign(L, {s: 'taxi', t: now});
-  } else if (L.s === 'air' && ((L.dTo < 60 && now - L.t > 8 * MIN && now > L.eta - 5 * MIN) || now > L.eta + 12 * MIN)) {
-    Object.assign(L, {s: 'landed', on: Math.min(now, L.eta)}); // receivers often lose planes near the ground
-  }
-  return L;
-}
-async function flight(now, minGap) {
-  const c = await currentTrip(); if (!c) return;
-  for (const leg of ['out', 'back']) {
-    const f = c.t[leg]; if (!f.cs || !AIR[f.from] || !AIR[f.to] || now < f.dep - 30 * MIN || now > f.arr + 5 * HOUR) continue;
-    const root = '/td/' + c.id, prev = (await db('GET', root + '/live/' + leg)) || {};
-    if (prev.s === 'landed' || now - (prev.chk || 0) < minGap) continue;
-    const L = step(prev, await planes(f.cs), f, now);
-    await db('PUT', root + '/live/' + leg, L);
-    const st = await db('GET', root + '/status/' + leg), stage = st && typeof st.s === 'number' ? st.s : -1;
-    const who = c.t.who, say = body => pushTo(other(who), {title: nick(who) + ' ' + HEART[who], body});
-    const eta = L.eta && new Intl.DateTimeFormat('en-US', {timeZone: AIR[f.to].tz, hour: 'numeric', minute: '2-digit'}).format(L.eta);
-    if (L.s === 'air' && stage < 3) { if (await claim(root + '/ann/air-' + leg)) { await db('PUT', root + '/status/' + leg, {s: 3, t: now}); await say('is in the air ✈️ Lands around ' + eta); } }
-    if (L.s === 'air' && L.eta - now < 30 * MIN && await claim(root + '/ann/soon-' + leg)) await say('lands in about ' + Math.max(5, Math.round((L.eta - now) / MIN / 5) * 5) + ' minutes 🛬');
-    if (L.s === 'landed' && stage < 4 && await claim(root + '/ann/on-' + leg)) { await db('PUT', root + '/status/' + leg, {s: 4, t: now}); await say('LANDED 🎉'); }
-  }
-}
-
 async function check() {
   const out = [], t = async (n, f) => { try { out.push('✅ ' + n + ': ' + await f()); } catch (e) { out.push('❌ ' + n + ': ' + e.message); } };
   await t('Database', async () => { const c = await currentTrip(); if (!c) throw new Error('no trip yet'); return c.t.title; });
   for (const w of ['him', 'her']) await t('Notifications for ' + w, async () => { const n = Object.keys((await db('GET', '/push/' + w)) || {}).length; if (!n) throw new Error('no phones'); return n + ' device(s)'; });
-  await t('5-minute timer', async () => { const k = await db('GET', '/tick'); if (!k) throw new Error('has not run yet'); const m = Math.round((Date.now() - k) / MIN); if (m > 12) throw new Error('last ran ' + m + ' min ago'); return 'ran ' + m + ' min ago'; });
-  for (const [n, u] of Object.entries(FEEDS)) await t('Flight data ' + n, async () => { await ask(u + 'AAL1'); return 'reachable'; });
+  await t('Timer', async () => { const k = await db('GET', '/tick'); if (!k) throw new Error('has not run yet'); const m = Math.round((Date.now() - k) / MIN); if (m > 23 * 60) throw new Error('last ran ' + m + ' min ago'); return 'ran ' + m + ' min ago'; });
   return out.join('\n');
 }
 
@@ -179,13 +127,11 @@ export default {
     let j; try { j = JSON.parse(await req.text()); } catch (e) { return new Response('bad json', {status: 400, headers: cors}); }
     if (j.room !== ROOM) return new Response('no', {status: 403, headers: cors});
     const json = o => new Response(JSON.stringify(o), {headers: Object.assign({'Content-Type': 'application/json'}, cors)});
-    if (j.op === 'live') { try { await flight(Date.now(), 25000); } catch (e) {} return json({ok: 1}); }
     if (j.to !== 'him' && j.to !== 'her') return new Response('no', {status: 403, headers: cors});
     return json({sent: await pushTo(j.to, {title: clip(j.title, 80), body: clip(j.body, 200)})});
   },
-  async scheduled(ev) {
-    if (ev.cron && ev.cron !== CRON) return; // ignore the first trip's old twice-a-day trigger
+  async scheduled() {
     const now = Date.now();
-    for (const job of [() => db('PUT', '/tick', now), () => notes(now), () => flight(now, 25000)]) { try { await job(); } catch (e) { console.log(e.message); } }
+    for (const job of [() => db('PUT', '/tick', now), () => notes(now)]) { try { await job(); } catch (e) { console.log(e.message); } }
   }
 };
