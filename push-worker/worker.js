@@ -10,7 +10,7 @@ const VAPID = __VAPID__; // {jwk:{kty,crv,x,y,d}, pub:'base64url'}
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const ORIGIN = 'https://mrwasp7.github.io';
 const PUSH_HOSTS = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
-const NAMES = {her: ['princesa', 'baby girl', 'mi amor', 'mi vida'], him: ['babyboy', 'babyboy', 'Superman', 'honey', 'my love']};
+const NAMES = {her: ['princesa', 'baby girl', 'mi amor', 'mi vida', 'baby', 'babe', 'my love', 'beautiful', 'dreamgirl'], him: ['babyboy', 'babyboy', 'Superman', 'honey', 'my love', 'huhun', 'silly billy']};
 const HEART = {him: '💜', her: '🧡'};
 const ZONE = {her: 'America/Chicago', him: 'America/Los_Angeles'};
 const MIN = 60000, HOUR = 3600000;
