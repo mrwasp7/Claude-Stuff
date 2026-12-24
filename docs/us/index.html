@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Until you're here</title>
-<meta name="claude:search" content="A shared countdown for two people in different cities, counting down to a flight landing. Both can see each other online, press and hold a heart together, send good mornings, goodnights and hugs, trade a back-and-forth, unlock timed love notes and build a shared to-do list. Warm cream page with purple and orange accents, made for phones.">
 <meta name="theme-color" content="#fbf6ef">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -16,72 +15,96 @@
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#fbf6ef,#1a1512);--card:light-dark(#fffdf9,#241d19);--line:light-dark(#efe5d8,#382d26);
-  --ink:light-dark(#2b211b,#f4ece4);--soft:light-dark(#7d6e63,#b5a597);
+  --ink:light-dark(#2b211b,#f4ece4);--soft:light-dark(#6f6157,#b9aa9d);
   --p:light-dark(#7a4cc2,#b48ef2);--o:light-dark(#ec7424,#ff9e57);
-  --pt:light-dark(#f1eafb,#2e2440);--ot:light-dark(#fdeee2,#3a281c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  --pt:light-dark(#f1eafb,#2e2440);--ot:light-dark(#fdeee2,#3a281c);
+  --nav:calc(62px + env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-main{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
-h2{font-size:19px;font-weight:800;margin:0 0 4px}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;--me:var(--p);--them:var(--o);--met:var(--pt);--themt:var(--ot)}
+body.her{--me:var(--o);--them:var(--p);--met:var(--ot);--themt:var(--pt)}
+h2{font-size:19px;font-weight:800;margin:0}
 p{margin:0}
 .sub{color:var(--soft);font-size:14px}
-section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--me);outline-offset:2px}
-a{color:var(--me)}
+a{color:inherit}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:24px;padding:18px}
+.card+.card{margin-top:12px}
 
-/* who-colors */
-body{--me:var(--p);--them:var(--o);--met:var(--pt);--themt:var(--ot)}
-body.her{--me:var(--o);--them:var(--p);--met:var(--ot);--themt:var(--pt)}
+/* photo backdrop */
+#bd{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(165deg,var(--pt),var(--bg) 45%,var(--ot))}
+#bd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity 1.6s}
+#bd img.on{opacity:1}
+#bd::after{content:"";position:absolute;inset:0;transition:background .4s}
+body.pics #bd::after{background:linear-gradient(rgba(0,0,0,.42),transparent 24%,transparent 50%,rgba(0,0,0,.35))}
+body.pics:not(.on-home) #bd::after{background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 
-#pv{display:none;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px;font-size:13px;margin-bottom:10px}
-#pv.on{display:block}
-#pv .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-#pv button{background:color-mix(in srgb,var(--bg) 18%,transparent);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700}
-#pv button.sel{background:var(--bg);color:var(--ink)}
-
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 0}
-#greet{font-size:26px;font-weight:900;line-height:1.1;margin:0}
-#greet b{color:var(--me)}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--line);color:var(--soft);white-space:nowrap}
+main{position:relative;z-index:1;max-width:520px;min-height:100dvh;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(var(--nav) + 16px);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:4px 2px 12px}
+#greet{font-size:24px;font-weight:900;line-height:1.1;margin:0;flex:1}
+body.pics.on-home #greet{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--card);color:var(--soft);white-space:nowrap}
 .pill i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.5}
 .pill.on{background:var(--themt);color:var(--them)}
 .pill.on i{opacity:1;animation:beat 1.4s infinite}
 @keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.5)}60%{transform:scale(.9)}}
+#gear{position:relative;width:44px;height:44px;margin:-5px -6px -5px 0;display:grid;place-items:center}
+#gear svg{width:22px;height:22px}
+body.pics.on-home #gear{color:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.dot::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--them);top:6px;right:6px}
 
-/* hero */
-#hero{text-align:center;padding:22px 16px 18px;background:linear-gradient(160deg,var(--pt),var(--card) 45%,var(--ot));transition:box-shadow .6s}
-#hero .lead{font-weight:800;font-size:15px;color:var(--soft)}
-#digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 6px}
-#digits div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 0 6px}
-#digits b{display:block;font-size:clamp(34px,11vw,52px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav button{position:relative;flex:1;max-width:130px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--soft)}
+nav svg,#gear svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav svg{width:24px;height:24px}
+nav button.sel{color:var(--me)}
+nav button.sel svg{fill:var(--met)}
+nav .dot::after{right:calc(50% - 18px);top:8px}
+
+.page{display:none;flex:1;flex-direction:column}
+.page.on{display:flex}
+
+/* home */
+#pg-home{justify-content:flex-end}
+#hero{text-align:center;padding:14px 14px 12px}
+#hero.soon{box-shadow:0 0 0 3px var(--o),0 0 40px color-mix(in srgb,var(--p) 45%,transparent)}
+#cap{font-weight:800;font-size:18px}
+#cap.lg{font-size:30px;font-weight:900;line-height:1.15;padding:8px 0}
+#digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+#digits b{display:block;font-size:clamp(38px,12.5vw,58px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 #digits div:nth-child(odd) b{color:var(--p)}#digits div:nth-child(even) b{color:var(--o)}
-#digits span{font-size:12px;color:var(--soft);font-weight:700}
-#cap{font-weight:800;font-size:17px;margin-top:4px}
-#clocks{font-size:13px;color:var(--soft);margin-top:6px}
-#hero.soon{box-shadow:0 0 0 3px var(--o),0 0 40px color-mix(in srgb,var(--p) 45%,transparent);animation:glow 2s infinite}
-@keyframes glow{50%{box-shadow:0 0 0 3px var(--p),0 0 50px color-mix(in srgb,var(--o) 55%,transparent)}}
-.trip{margin-top:16px}
-.track{position:relative;height:8px;border-radius:9px;background:var(--line);margin:18px 10px 6px}
-.track .fill{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,var(--o),var(--p))}
-.track .dot{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--card);border:3px solid var(--o)}
-.track .end{left:100%;border-color:var(--p)}
-.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);font-weight:700}
-
-/* status */
-#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
-#steps button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--soft);padding:8px 2px;border-radius:14px;line-height:1.15;min-height:44px}
-#steps button em{font-style:normal;font-size:20px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--line);filter:grayscale(1);opacity:.6}
-#steps button.done em{background:var(--ot);filter:none;opacity:1}
-#steps button.cur{color:var(--o)}
-#steps button.cur em{background:var(--o);box-shadow:0 0 0 4px var(--ot)}
+#digits span{font-size:13px;color:var(--soft);font-weight:700}
+#clocks{font-size:13px;color:var(--soft);font-weight:700;margin-top:10px}
+#fl .top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800}
+#fl .top a{color:var(--soft);font-weight:700}
+.track{position:relative;height:6px;border-radius:9px;background:var(--line);margin:20px 12px 12px}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,var(--p),var(--o))}
+.track .pl{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--card);border:3px solid var(--tc);transition:left 1s}
+.ends{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
+.ends small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+.ends div:last-child{text-align:end}
+#fl #fsl{display:none}#fl.slim{padding:13px 18px}#fl.slim #fsl{display:block}#fl.slim #flink,#fl.slim .track,#fl.slim .ends{display:none}
+#flive{text-align:center;font-size:14px;font-weight:800;color:var(--tc);margin-top:8px}
+#flsrc{text-align:center;font-size:13px;color:var(--soft)}
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+#steps button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--soft);padding:4px 0;line-height:1.1}
+#steps em{font-style:normal;font-size:19px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--line);filter:grayscale(1);opacity:.6}
+#steps .done em{background:var(--tt);filter:none;opacity:1}
+#steps .cur{color:var(--tc)}#steps .cur em{background:var(--tc)}
 #steps button:disabled{cursor:default}
+#word{display:flex;align-items:center;gap:8px;padding:10px 12px}
+#word a{display:block;text-decoration:none}
+#word .j{font-size:24px;width:40px;height:44px;display:grid;place-items:center;flex:none}
+#word .e{flex:1;border-radius:14px;padding:7px 11px;background:var(--t);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#word .e small{display:block;font-size:13px;font-weight:700;color:var(--c)}
 
+/* us */
+#pg-us{gap:12px}#pg-us .card+.card{margin-top:0}
 /* hold */
 #hold{text-align:center}
-#heart{display:block;width:min(64vw,230px);margin:12px auto 4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .2s}
+#heart{display:block;width:min(54vw,24dvh,210px);margin:4px auto 6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .2s}
 #heart svg{display:block;width:100%;overflow:visible}
 #heart .hl,#heart .hr{transition:opacity .25s}
 #heart.both{animation:hb 1s infinite}
@@ -94,14 +117,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #heldtot{font-size:13px;color:var(--soft)}
 
 /* send */
-#send .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#send .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
 #send .btns button{background:var(--met);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;transition:transform .12s}
 #send .btns button:active{transform:scale(.94)}
 #send .btns em{font-style:normal;font-size:28px;line-height:1.1}
-#send .btns small{font-size:11.5px;color:var(--soft);font-weight:700}
+#send .btns small{font-size:13px;color:var(--soft);font-weight:700}
 
 /* notes */
-.tabs{display:flex;gap:6px;margin:12px 0 10px;background:var(--line);padding:4px;border-radius:999px}
+.tabs{display:flex;gap:6px;margin:0 0 12px;background:var(--line);padding:4px;border-radius:999px}
 .tabs button{flex:1;padding:9px;border-radius:999px;font-weight:800;font-size:14px;color:var(--soft);min-height:40px}
 .tabs button.sel{background:var(--card);color:var(--me)}
 .nlist{display:grid;gap:8px}
@@ -111,20 +134,20 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .note.new{border-color:var(--them);box-shadow:0 0 0 2px var(--themt)}
 .note b{display:block;font-size:15px}
 .note span{font-size:13px;color:var(--soft)}
-.note .r{margin-inline-start:auto;font-size:12px;font-weight:800;color:var(--them);white-space:nowrap}
+.note .r{margin-inline-start:auto;font-size:13px;font-weight:800;color:var(--them);white-space:nowrap}
 .note.locked{cursor:default}
 .ed{border:1px solid var(--line);border-radius:16px;padding:12px}
 .ed label{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
-.ed label span{font-weight:600;color:var(--soft);font-size:12px;text-align:end}
+.ed label span{font-weight:600;color:var(--soft);font-size:13px;text-align:end}
 textarea,input[type=text]{width:100%;font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 textarea{min-height:84px;resize:vertical}
-.saved{font-size:12px;color:var(--soft);height:16px;margin-top:4px}
+.saved{font-size:13px;color:var(--soft);height:16px;margin-top:4px}
 
 /* list */
-#addf{display:flex;gap:8px;margin-top:10px}
+#addf{display:flex;gap:8px;margin-top:0}
 #addf input{margin:0}
 .btn{background:var(--me);color:#fff;border-radius:14px;padding:0 16px;font-weight:800;min-height:46px;white-space:nowrap}
-:root:has(body.her) .btn{color:#2b1608}
+body.her .btn{color:#2b1608}
 #items{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px}
 #items li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 #items li:last-child{border:0}
@@ -136,24 +159,40 @@ textarea{min-height:84px;resize:vertical}
 .tgl{display:flex;align-items:center;gap:10px;min-height:44px;flex:1;text-align:start}
 .empty{color:var(--soft);font-size:14px;padding:6px 0}
 
-/* song + share */
-#song .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#song .links a{padding:10px 14px;border-radius:999px;background:var(--line);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none}
-#share{display:none}
-body.him #share{display:block}
-#share code{display:block;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;overflow-wrap:anywhere;color:var(--soft)}
-#setup{display:none;border-color:var(--p);background:var(--pt)}
-#setup.on{display:block}
-#setup ol{margin:8px 0 12px;padding-inline-start:20px}
-#setup .row{display:flex;gap:8px;flex-wrap:wrap}
-#notif{display:none}#notif.on{display:block}
-#notif ol{margin:8px 0 0;padding-inline-start:20px}
-#notif .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-#notif.done{padding:12px 18px}
-#notif.done h2{font-size:16px;margin:0}
-#linkov input{margin:12px 0}
+
 .ghost{border:1.5px solid var(--me);color:var(--me);border-radius:14px;padding:0 14px;min-height:44px;font-weight:800}
 
+/* trips */
+.trip .t{font-size:21px!important;font-weight:900!important;background:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:6px!important}
+.trip .stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.trip .stats span{background:var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.ph button,.ph label{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line);padding:0;display:grid;place-items:center;font-size:28px;color:var(--soft);cursor:pointer}
+.ph label{border:2px dashed var(--soft);background:none}
+.ph label:focus-within{outline:3px solid var(--me)}
+.ph input{position:absolute;opacity:0;width:1px;height:1px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.trip details{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.trip summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}
+.trip summary::-webkit-details-marker{display:none}
+.trip summary::after{content:"›";margin-inline-start:auto;font-size:22px;color:var(--soft)}
+.trip details[open] summary::after{transform:rotate(90deg)}
+.trip .li{padding:5px 0;overflow-wrap:anywhere}.trip .li b{color:var(--c)}
+
+/* settings + viewer */
+#sheet .box{text-align:start}
+#sheet .g{padding:14px 0;border-top:1px solid var(--line)}
+#sheet .g:first-of-type{border:0}
+#sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+#sheet .row a{padding:10px 14px;border-radius:999px;background:var(--line);font-weight:800;font-size:14px;text-decoration:none}
+#sheet ol{margin:8px 0 0;padding-inline-start:20px}
+#view{background:rgba(0,0,0,.92);padding:16px}
+#view img{max-width:100%;max-height:calc(100dvh - 130px);border-radius:12px;grid-row:1}
+#view .row{display:flex;gap:10px}
+#view button{color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:14px;min-height:44px;padding:0 18px;font-weight:800}
+#linkov input{margin:12px 0}
+#pv{background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center;margin-bottom:8px}
+#pv button{padding:6px 10px;border-radius:999px}#pv button.sel{background:var(--bg);color:var(--ink)}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .ov.on{display:grid}
@@ -176,54 +215,40 @@ body.him #share{display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="him">
+<body class="him on-home">
+<div id="bd"><img alt=""><img alt=""></div>
 <main>
-  <div id="pv"><b>Preview</b> — not connected yet, so taps only show on this phone.
-    <div class="row"><span style="align-self:center">View as:</span><button data-as="him">You</button><button data-as="her">Wanda</button></div>
-    <div class="row"><span style="align-self:center">Pretend the other one:</span><button id="fkiss">sends love</button><button id="fhold">holds the heart</button><button id="fstat">taps flight status</button></div>
-  </div>
-
+  <div id="pv" hidden>Preview <button data-as="him">Him</button><button data-as="her">Her</button></div>
   <header>
-    <h1 id="greet">Hi <b>you</b></h1>
+    <h1 id="greet"></h1>
     <span class="pill" id="pres"><i></i><span id="prestx">…</span></span>
+    <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </header>
 
-  <section id="setup">
-    <h2>Before you send it to her 💜</h2>
-    <ol>
-      <li>Write your love notes in the <b>Write yours</b> tab below. She can't open each one until its time.</li>
-      <li>Copy her link and text it to her.</li>
-    </ol>
-    <div class="row"><button class="btn" id="copy1">Copy her link</button><button class="ghost" id="setupdone">All done</button></div>
-  </section>
+  <div class="page on" id="pg-home">
+    <section class="card" id="hero">
+      <p id="cap"></p>
+      <div id="digits">
+        <div><b id="dd">0</b><span>days</span></div><div><b id="dh">00</b><span>hours</span></div>
+        <div><b id="dm">00</b><span>min</span></div><div><b id="ds">00</b><span>sec</span></div>
+      </div>
+      <p id="clocks"></p>
+    </section>
+    <section class="card" id="fl" hidden>
+      <div class="top"><span id="fno"></span><span id="fsl"></span><a id="flink" target="_blank" rel="noopener">Gates &amp; delays ›</a></div>
+      <div class="track"><div class="fill" id="tfill"></div><div class="pl" id="tdot">✈️</div></div>
+      <div class="ends"><div><span id="fa"></span><small id="fat"></small></div><div><span id="fb"></span><small id="fbt"></small></div></div>
+      <p id="flive" hidden></p>
+      <p id="flsrc" hidden>Live data: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a></p>
+      <div id="steps" hidden></div>
+    </section>
+    <section class="card" id="word" hidden></section>
+  </div>
 
-  <section id="hero">
-    <p class="lead" id="lead">Ya casi, mi amor</p>
-    <div id="digits">
-      <div><b id="dd">0</b><span>days</span></div>
-      <div><b id="dh">00</b><span>hours</span></div>
-      <div><b id="dm">00</b><span>min</span></div>
-      <div><b id="ds">00</b><span>sec</span></div>
-    </div>
-    <p id="cap">until you're in my arms</p>
-    <p id="clocks"></p>
-    <div class="trip">
-      <div class="track"><div class="fill" id="tfill"></div><div class="dot" id="tdot">✈️</div><div class="dot end">💜</div></div>
-      <div class="ends"><span>Dallas</span><span id="tpct"></span><span>Elk Grove</span></div>
-    </div>
-  </section>
-
-  <section id="status">
-    <h2 id="sth">Her trip</h2>
-    <p class="sub" id="stsub"></p>
-    <div id="steps"></div>
-  </section>
-
-  <section id="hold">
-    <h2>Hold hands</h2>
-    <p class="sub">Press and hold the heart at the same time.</p>
-    <button id="heart" aria-label="Press and hold">
-      <svg viewBox="0 0 100 92" aria-hidden="true">
+  <div class="page" id="pg-us">
+    <section class="card" id="hold">
+      <button id="heart" aria-label="Press and hold together">
+        <svg viewBox="0 0 100 92" aria-hidden="true">
         <defs>
           <clipPath id="cl"><rect x="0" y="0" width="50" height="92"/></clipPath>
           <clipPath id="cr"><rect x="50" y="0" width="50" height="92"/></clipPath>
@@ -234,137 +259,121 @@ body.him #share{display:block}
         <use href="#hp" class="hr" clip-path="url(#cr)" style="fill:var(--o)" opacity="0"/>
         <use href="#hp" style="fill:none;stroke:var(--soft)" stroke-width="1.5" stroke-opacity=".35"/>
       </svg>
-    </button>
-    <div class="who2"><span class="p" id="wl">him</span><span class="o" id="wr">her</span></div>
-    <p id="holdmsg"></p>
-    <p id="heldtot"></p>
-  </section>
+      </button>
+      <div class="who2"><span class="p" id="wl"></span><span class="o" id="wr"></span></div>
+      <p id="holdmsg"></p>
+      <p id="heldtot"></p>
+    </section>
+    <section class="card" id="send">
+      <div class="btns">
+        <button data-k="greet"><em id="gem">☀️</em><span id="glab">Good morning</span><small id="cg"></small></button>
+        <button data-k="hug"><em>🤗</em>Hug<small id="ch"></small></button>
+        <button data-k="think"><em>💭</em>Thinking of you<small id="ct"></small></button>
+        <button data-k="ym"><em>❤️</em>Yo más<small id="cw"></small></button>
+      </div>
+    </section>
+  </div>
 
-  <section id="send">
-    <h2 id="sendh">Send some love</h2>
-    <div class="btns">
-      <button data-k="greet"><em id="gem">☀️</em><span id="glab">Good morning</span><small id="cg"></small></button>
-      <button data-k="hug"><em>🤗</em>Hug<small id="ch"></small></button>
-      <button data-k="think"><em>💭</em>Thinking of you<small id="ct"></small></button>
-      <button data-k="ym"><em>❤️</em>Yo más<small id="cw"></small></button>
-    </div>
-  </section>
+  <div class="page" id="pg-notes">
+    <div class="tabs"><button data-t="nread" class="sel">For you</button><button data-t="nwrite">Write</button><button data-t="list">To do</button></div>
+    <section class="card">
+      <div id="nread" class="nlist"></div>
+      <div id="nwrite" class="nlist" hidden></div>
+      <div id="list" hidden>
+        <form id="addf"><input type="text" id="addi" placeholder="First thing we'll do…" aria-label="First thing we'll do" maxlength="120" autocomplete="off"><button class="btn">Add</button></form>
+        <ul id="items"></ul>
+      </div>
+    </section>
+  </div>
 
-  <section id="notes">
-    <h2>Love notes</h2>
-    <p class="sub" id="nsub"></p>
-    <div class="tabs"><button data-t="read" class="sel">For you</button><button data-t="write">Write yours</button></div>
-    <div id="nread" class="nlist"></div>
-    <div id="nwrite" class="nlist" hidden></div>
-  </section>
-
-  <section id="list">
-    <h2>First things we'll do</h2>
-    <p class="sub">Add anything. Check it off once it's done together.</p>
-    <form id="addf"><input type="text" id="addi" placeholder="Tacos at 1 AM…" maxlength="120" autocomplete="off"><button class="btn">Add</button></form>
-    <ul id="items"></ul>
-  </section>
-
-  <section id="notif">
-    <h2 id="nh">Get notified 🔔</h2>
-    <div id="nbody"></div>
-  </section>
-
-  <section id="song">
-    <h2>Our song</h2>
-    <p class="sub">To Be Loved By You — Emily King</p>
-    <div class="links">
-      <a href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Spotify</a>
-      <a href="https://music.apple.com/us/search?term=to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Apple Music</a>
-      <a href="https://www.youtube.com/results?search_query=to+be+loved+by+you+emily+king" target="_blank" rel="noopener">YouTube</a>
-    </div>
-  </section>
-
-  <section id="share">
-    <h2>Wanda's link</h2>
-    <p class="sub">Only you two have these links. Keep yours too — it's how you get back in.</p>
-    <code id="herlink"></code>
-    <button class="btn" id="copy2">Copy her link</button>
-  </section>
+  <div class="page" id="pg-trips"></div>
 </main>
 
+<nav>
+  <button data-p="home" class="sel"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-p="us"><svg viewBox="0 0 24 24"><path d="M12 20C6 15.500 3 12.500 3 8.800A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 9 2.300c0 3.700-3 6.700-9 11.200z"/></svg>Us</button>
+  <button data-p="notes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.500 7l8.500 6 8.500-6"/></svg>Notes</button>
+  <button data-p="trips"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="15.500" cy="9" r="1.300"/></svg>Trips</button>
+</nav>
+
 <div class="ov" id="linkov"><div class="box">
-  <div class="big">💜🧡</div>
-  <h3>Open your link</h3>
-  <p class="sub">Paste the link you were sent (the long one) to open your countdown.</p>
-  <input type="text" id="linkin" placeholder="https://…" autocomplete="off">
+  <div class="big">💜🧡</div><h3>Open your link</h3>
+  <p class="sub">Paste your long link here.</p>
+  <input type="text" id="linkin" placeholder="https://…" aria-label="Your link" autocomplete="off">
   <button class="btn" id="linkgo">Open</button>
 </div></div>
-
-<div class="ov" id="welcome"><div class="box">
-  <div class="big">🧡</div>
-  <h3 id="wtitle">Hi princesa</h3>
-  <p class="msg" id="wmsg"></p>
-  <p class="from" id="wfrom"></p>
-  <button class="btn" id="wgo">Open it</button>
-</div></div>
-
 <div class="ov" id="noteov"><div class="box">
-  <div class="big">💌</div>
-  <h3 id="ntitle"></h3>
-  <p class="msg" id="nmsg"></p>
-  <p class="from" id="nfrom"></p>
+  <div class="big">💌</div><h3 id="ntitle"></h3><p class="msg" id="nmsg"></p><p class="from" id="nfrom"></p>
   <button class="btn" id="nclose">Close</button>
 </div></div>
-
 <div class="ov" id="finale"><div class="box">
-  <div class="big">💜🧡</div>
-  <h3>Finally together</h3>
-  <p class="msg" style="text-align:center">No more FaceTime. Go hug each other.</p>
-  <a class="btn" style="display:grid;place-items:center;text-decoration:none;margin-bottom:10px" href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Play our song</a>
+  <div class="big">💜🧡</div><h3>Together again</h3>
+  <a class="btn" style="display:grid;place-items:center;text-decoration:none;margin:16px 0 10px" href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Play our song</a>
   <button class="ghost" style="width:100%" id="fclose">Close</button>
 </div></div>
-
-<div id="toasts"></div>
+<div class="ov" id="view"><img id="vimg" alt=""><div class="row"><button id="vrm">Remove</button><button id="vclose">Close</button></div></div>
+<div class="ov" id="sheet"><div class="box">
+  <div class="g" id="notif"><h2 id="nh">Notifications</h2><div id="nbody"></div></div>
+  <div class="g"><h2>Our song</h2><div class="row">
+    <a href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Spotify</a>
+    <a href="https://music.apple.com/us/search?term=to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Apple Music</a>
+    <a href="https://www.youtube.com/results?search_query=to+be+loved+by+you+emily+king" target="_blank" rel="noopener">YouTube</a></div></div>
+  <div class="g" id="share"><h2>Links</h2><div class="row"><button class="ghost" id="cpme">Copy my link</button><button class="ghost" id="cpher">Copy her link</button></div></div>
+  <button class="btn" id="sclose">Done</button>
+</div></div>
+<div id="toasts" aria-live="polite"></div>
 <div id="fx"></div>
-
 <script>
 {
 // ===== Settings =====
+const VERSION = '2'; // keep in step with version.txt so open phones pick up new releases
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
-const WORKER = 'https://jw-push.mrwasp7.workers.dev'; // push relay (Cloudflare Worker) URL
+const WORKER = 'https://jw-push.mrwasp7.workers.dev'; // push relay (Cloudflare Worker)
 const VAPID_PUB = 'BGxzLdofDFhDG852qgjBzjkVMk-tDGD38PD_RuYSqgaskCRhX9WtLpQ14O1kv60G_yZg-Bfcdf-a4691uZmknVQ';
-const ARRIVE = Date.UTC(2026, 11, 19, 8, 0);   // Sat Dec 19, 12:00 AM Pacific (SMF)
-const APART  = Date.UTC(2026, 11, 2, 8, 0);    // roughly when you last saw each other
-const DAYS = [[13,'Sunday'],[14,'Monday'],[15,'Tuesday'],[16,'Wednesday'],[17,'Thursday'],[18,'Friday']];
-const SEVEN = {her: 13, him: 15}; // 7 AM in UTC hours: Dallas (CST) / Elk Grove (PST)
 const ZONE = {her: 'America/Chicago', him: 'America/Los_Angeles'};
+const AIR = {SMF: {city: 'Sacramento', tz: 'America/Los_Angeles'}, DFW: {city: 'Dallas', tz: 'America/Chicago'}};
 const NAMES = { // what each one is called by the other
   her: ['princesa','princesa','baby girl','baby girl','mi amor','mi vida','mi vida','pookiebear'],
   him: ['babyboy','babyboy','babyboy','Superman','honey','pookie bear','mi amor','my love']
 };
-const STAGES = [['🧳','Packing'],['🛫','At the airport'],['🎫','Boarded'],['✈️','In the air'],['🧡','Landed']];
-const STAGE_MSG = ['is packing 🧳','is at the airport 🛫','just boarded 🎫','is in the air ✈️','LANDED 🧡🧡🧡'];
+const STAGES = [['🧳','Packing'],['🛫','Airport'],['🎫','Boarded'],['✈️','In the air'],['🎉','Landed']];
+const STAGE_MSG = ['is packing 🧳','is at the airport 🛫','just boarded 🎫','is in the air ✈️','LANDED 🎉'];
 const KIND = {gm:['☀️','says good morning'], ga:['🌤️','says good afternoon'], gn:['🌙','says goodnight'], hug:['🤗','sent you a big hug'], think:['💭','is thinking of you'], ym:['❤️','says: Yo más'], kiss:['💋','sent you a kiss']};
 const GROUP = {gm:'greet', ga:'greet', gn:'greet', hug:'hug', think:'think', ym:'ym'}; // what each button counts
 const GREET = {gm:['☀️','Good morning'], ga:['🌤️','Good afternoon'], gn:['🌙','Goodnight']};
-const greetKind = () => { const h = +fmt(Date.now(), ZONE[who], {hour: 'numeric', hourCycle: 'h23'}); return h >= 4 && h < 12 ? 'gm' : h >= 12 && h < 18 ? 'ga' : 'gn'; };
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
 
 // ===== Who & where =====
 let ls = null; try { ls = window.localStorage; ls.setItem('_t','1'); } catch (e) { ls = null; }
 const lget = k => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
 const lset = (k, v) => { try { ls && ls.setItem(k, v); } catch (e) {} };
-const LINK_RE = /#([A-Za-z0-9]{16,})-(him|her)$/;
-let hm = location.hash.match(LINK_RE);
+const LINK_RE = /#([A-Za-z0-9]{16,})-(him|her)(?:&s=([\w-]+))?$/; // &s= carries a one-time trip setup
+let hm = location.hash.match(LINK_RE), setup = hm && hm[3];
 if (hm) lset('ttb-link', hm[1] + '-' + hm[2]);
-else if (lget('ttb-link')) { hm = ('#' + lget('ttb-link')).match(LINK_RE); try { history.replaceState(null, '', '#' + lget('ttb-link')); } catch (e) {} }
+else if (lget('ttb-link')) hm = ('#' + lget('ttb-link')).match(LINK_RE);
+if (hm) try { history.replaceState(null, '', '#' + hm[1] + '-' + hm[2]); } catch (e) {}
 const NEEDLINK = !hm && /github\.io$/.test(location.hostname);
 const LIVE = !!(DB && hm);
 const room = hm ? hm[1] : 'preview';
-let who = hm ? hm[2] : 'him';
-if (!LIVE) who = lget('ttb-as') || 'him';
+let who = hm ? hm[2] : lget('ttb-as') || 'him';
 const other = () => who === 'him' ? 'her' : 'him';
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const nameOf = w => pick(NAMES[w]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col = w => w === 'him' ? 'var(--p)' : 'var(--o)';
+const tint = w => w === 'him' ? 'var(--pt)' : 'var(--ot)';
+const heartOf = w => w === 'him' ? '💜' : '🧡';
 const key = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6);
+const fmt = (t, z, o) => new Intl.DateTimeFormat('en-US', Object.assign({timeZone: z}, o)).format(t);
+const TM = {hour: 'numeric', minute: '2-digit'};
+const two = n => String(n).padStart(2, '0');
+// A wall-clock hour on a date in a time zone, as a timestamp
+function zoned(date, hour, tz) {
+  const u = Date.parse(date + 'T' + two(hour) + ':00:00Z');
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).formatToParts(u).map(x => [x.type, x.value]));
+  return u - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - u);
+}
 
 // ===== Store: one shared tree, Firebase REST in live mode, this browser in preview =====
 let tree = {}, loaded = false;
@@ -384,101 +393,145 @@ function patchAt(path, obj) { for (const k in obj) setAt(path.replace(/\/$/, '')
 const get = path => path.split('/').filter(Boolean).reduce((o, k) => (o && typeof o === 'object') ? o[k] : undefined, tree);
 const changed = () => listeners.forEach(f => f());
 const resolveSv = v => {
-  if (v && typeof v === 'object') {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
     if (v['.sv']) return Date.now();
     const o = {}; for (const k in v) o[k] = resolveSv(v[k]); return o;
   }
   return v;
 };
 const TS = {'.sv': 'timestamp'};
-let write;
+const apply = (m, p, b) => { if (m === 'PUT') setAt(p, b); else if (m === 'PATCH') patchAt(p, b); else setAt(p, null); };
+const ROOMS = DB.replace(/\/+$/, '') + '/rooms/';
+let write; // resolves true when the change reached the shared store
 if (LIVE) {
-  const base = DB.replace(/\/+$/, '') + '/rooms/' + room;
-  const connect = () => {
-    const es = new EventSource(base + '.json');
-    es.addEventListener('put', e => { const d = JSON.parse(e.data); setAt(d.path, d.data); if (d.path === '/') loaded = true; changed(); });
-    es.addEventListener('patch', e => { const d = JSON.parse(e.data); patchAt(d.path, d.data); changed(); });
-    es.addEventListener('cancel', () => toast('Could not connect — check the database rules', 'var(--soft)'));
-  };
-  connect();
+  const base = ROOMS + room;
+  const es = new EventSource(base + '.json');
+  es.addEventListener('put', e => { const d = JSON.parse(e.data); setAt(d.path, d.data); if (d.path === '/') loaded = true; changed(); });
+  es.addEventListener('patch', e => { const d = JSON.parse(e.data); patchAt(d.path, d.data); changed(); });
+  es.addEventListener('cancel', () => toast('Could not connect', 'var(--soft)'));
   write = (method, path, body) => {
-    if (method === 'PUT') setAt(path, resolveSv(body));
-    else if (method === 'PATCH') patchAt(path, resolveSv(body));
-    else if (method === 'DELETE') setAt(path, null);
-    changed();
-    return fetch(base + path + '.json', {method, body: method === 'DELETE' ? undefined : JSON.stringify(body)}).catch(() => {});
+    apply(method, path, resolveSv(body)); changed();
+    return fetch(base + path + '.json', {method, body: method === 'DELETE' ? undefined : JSON.stringify(body)}).then(r => r.ok).catch(() => false);
   };
 } else {
-  try { tree = JSON.parse(lget('ttb-preview') || '{}') || {}; } catch (e) { tree = {}; }
-  let bc = null; try { bc = new BroadcastChannel('ttb'); } catch (e) {}
-  const apply = (m, p, b) => { if (m === 'PUT') setAt(p, b); else if (m === 'PATCH') patchAt(p, b); else setAt(p, null); };
-  if (bc) bc.onmessage = e => { apply(e.data.m, e.data.p, e.data.b); changed(); };
-  write = (m, p, body) => {
-    const b = resolveSv(body);
-    apply(m, p, b); lset('ttb-preview', JSON.stringify(tree));
-    if (bc) bc.postMessage({m, p, b});
-    changed(); return Promise.resolve();
-  };
+  try { tree = JSON.parse(lget('ttb-preview2') || 'null') || {}; } catch (e) { tree = {}; }
+  write = (m, p, body) => { apply(m, p, resolveSv(body)); lset('ttb-preview2', JSON.stringify(tree)); changed(); return Promise.resolve(true); };
   loaded = true;
 }
 
-// ===== Static UI per person =====
-function applyWho() {
-  document.body.className = who;
-  const her = who === 'her';
-  $('greet').innerHTML = 'Hi <b>' + esc(nameOf(who)) + '</b>';
-  $('cap').textContent = her ? "until you land in Sacramento 🧡" : 'until ' + nameOf('her') + ' lands at SMF 💜';
-  $('lead').textContent = pick(her ? ['Ya casi, princesa', 'Te extraño, mi vida', 'Almost there, baby girl'] : ['Ya casi, mi amor', 'Te extraño', 'Almost there, babyboy']);
-  $('wl').textContent = her ? nameOf('him') : 'you';
-  $('wr').textContent = her ? 'you' : nameOf('her');
-  $('sendh').textContent = 'Send ' + nameOf(other()) + ' some love';
-  $('stsub').textContent = her ? 'Tap where you are so ' + nameOf('him') + ' knows.' : 'She taps these as she goes.';
-  $('herlink').textContent = herLink();
-  $('sth').textContent = her ? 'Your trip' : 'Her trip';
-  $('nsub').textContent = 'A new one opens every morning at 7 your time, plus one the moment ' + (her ? 'you land.' : 'she lands.');
-  $('setup').classList.toggle('on', who === 'him' && !lget('ttb-setup-done'));
-  document.querySelectorAll('#pv [data-as]').forEach(b => b.classList.toggle('sel', b.dataset.as === who));
-  buildEditors(); renderAll(); tick();
+// ===== Trips =====
+const cur = () => get('/cur') || '';
+const trip = () => get('/trips/' + cur()) || null;
+const td = (id = cur()) => '/td/' + id;
+const live = leg => get(td() + '/live/' + leg) || {};
+const isLive = L => L.s === 'air' && Date.now() - (L.t || 0) < 20 * MIN;
+function effArr(leg) { // best known arrival: actual, then estimated, then scheduled
+  const f = trip()[leg], L = live(leg);
+  if (L.s === 'landed' && L.on) return L.on;
+  if (L.s === 'air' && L.eta) return Math.max(L.eta, isLive(L) ? Date.now() + MIN : 0);
+  return f.arr;
 }
-const herLink = () => LIVE ? location.origin + location.pathname + '#' + room + '-her' : '(her link appears once the app is connected)';
-if (!LIVE) $('pv').classList.add('on');
+function phase() {
+  const t = trip(); if (!t || !t.out || !t.back) return 'none';
+  const now = Date.now();
+  if (now < effArr('out')) return 'before';
+  if (now < t.back.dep && live('back').s !== 'air') return 'together';
+  return now < effArr('back') ? 'home' : 'after';
+}
+const legOf = ph => ph === 'before' ? 'out' : 'back';
 
-// ===== Countdown =====
-const fmt = (t, z, o) => new Intl.DateTimeFormat('en-US', Object.assign({timeZone: z}, o)).format(t);
-const two = n => String(n).padStart(2, '0');
-let finaleShown = !!lget('ttb-finale');
+// ===== Countdown + flight =====
 function tick() {
-  const now = Date.now(), left = Math.max(0, ARRIVE - now);
-  const s = Math.floor(left / 1000);
-  $('dd').textContent = Math.floor(s / 86400);
-  $('dh').textContent = two(Math.floor(s % 86400 / 3600));
-  $('dm').textContent = two(Math.floor(s % 3600 / 60));
-  $('ds').textContent = two(s % 60);
-  const tm = {hour: 'numeric', minute: '2-digit'};
-  $('clocks').textContent = 'Elk Grove ' + fmt(now, ZONE.him, tm) + ' · Dallas ' + fmt(now, ZONE.her, tm) + ' — lands Sat 12:00 AM (2:00 AM Dallas)';
-  const pct = Math.min(1, Math.max(0, (now - APART) / (ARRIVE - APART)));
-  $('tfill').style.width = pct * 100 + '%';
-  $('tdot').style.left = pct * 100 + '%';
-  $('tpct').textContent = Math.floor(pct * 100) + '% of the way';
-  $('hero').classList.toggle('soon', left > 0 && left < 3600e3);
-  if (left === 0) {
-    $('cap').textContent = 'Together 💜🧡';
-    $('lead').textContent = 'She made it';
-    if (!finaleShown) { finaleShown = true; lset('ttb-finale', '1'); $('finale').classList.add('on'); confetti(); }
+  const now = Date.now(), ph = loaded ? phase() : 'none', t = trip(), her = who === 'her';
+  $('clocks').textContent = '💜 ' + fmt(now, ZONE.him, TM) + '  ·  🧡 ' + fmt(now, ZONE.her, TM);
+  $('digits').hidden = ph !== 'before'; $('cap').classList.toggle('lg', ph !== 'before');
+  const mine = t && t.who === who; // is this phone the one flying?
+  if (ph === 'before') {
+    const at = effArr('out'), left = Math.max(0, at - now), s = Math.floor(left / 1000);
+    $('dd').textContent = Math.floor(s / 86400); $('dh').textContent = two(Math.floor(s % 86400 / 3600));
+    $('dm').textContent = two(Math.floor(s % 3600 / 60)); $('ds').textContent = two(s % 60);
+    const city = (AIR[t.out.to] || {}).city || t.out.to;
+    $('cap').textContent = mine ? 'until I land in ' + city : 'until ' + tripName + ' lands in ' + city;
+    $('hero').classList.toggle('soon', left < HOUR);
+  } else {
+    $('hero').classList.remove('soon');
+    $('cap').textContent = !loaded ? '…' : ph === 'together' ? 'Together 💜🧡' : ph === 'home' ? (mine ? 'Flying home' : tripName + ' is flying home') : 'Until next time 💜🧡';
   }
-  renderPresence(); holdTick(); renderReadNotes(true); renderGreet();
+  if (ph === 'together' && now - effArr('out') < 12 * HOUR && !lget('ttb-finale-' + cur())) { lset('ttb-finale-' + cur(), '1'); $('finale').classList.add('on'); confetti(); }
+  renderFlight(ph, now); renderPresence(); holdTick(); renderReadNotes(true); renderGreet();
 }
-setInterval(tick, 1000);
+let tripName = nameOf(other()), lastPoll = 0;
+function renderFlight(ph, now) {
+  const t = trip(), leg = legOf(ph);
+  const landedLately = ph === 'together' && now - effArr('out') < 3 * HOUR ? 'out' : ph === 'after' && now - effArr('back') < 3 * HOUR ? 'back' : null;
+  const use = landedLately || leg;
+  const show = ph === 'before' || ph === 'home' || !!landedLately || (ph === 'together' && t.back.dep - now < DAY);
+  $('fl').hidden = !show; if (!show) return;
+  const f = t[use], L = live(use), A = AIR[f.from] || {tz: ZONE.him}, B = AIR[f.to] || {tz: ZONE.her};
+  const c = col(t.who); $('fl').style.setProperty('--tc', c); $('fl').style.setProperty('--tt', tint(t.who));
+  $('fno').textContent = f.fn + ' · ' + fmt(f.dep, A.tz, {weekday: 'short', month: 'short', day: 'numeric'});
+  $('flink').href = 'https://www.flightaware.com/live/flight/' + encodeURIComponent(f.cs || f.fn);
+  $('fsl').textContent = fmt(f.dep, A.tz, TM) + ' → ' + fmt(f.arr, B.tz, TM);
+  $('fa').textContent = f.from; $('fat').textContent = fmt(L.off || f.dep, A.tz, TM);
+  $('fb').textContent = f.to; $('fbt').textContent = fmt(L.on || (L.s === 'air' && L.eta) || f.arr, B.tz, TM);
+  const real = L.s === 'air' || L.s === 'landed' || L.s === 'taxi';
+  let pct = L.s === 'landed' ? 1 : L.s === 'air' ? L.dFrom / (L.dFrom + L.dTo) : now > f.dep && L.s !== 'taxi' ? Math.min(1, (now - f.dep) / (f.arr - f.dep)) : 0;
+  if (landedLately) pct = 1;
+  $('tfill').style.width = pct * 100 + '%'; $('tdot').style.left = pct * 100 + '%';
+  const msg = L.s === 'landed' ? 'Landed ' + fmt(L.on, B.tz, TM)
+    : L.s === 'air' ? (isLive(L) ? ['In the air', L.alt ? Number(L.alt).toLocaleString('en-US') + ' ft' : '', L.gs ? Math.round(L.gs * 1.151) + ' mph' : ''].filter(Boolean).join(' · ') : 'In the air · last seen ' + ago(L.t))
+    : L.s === 'taxi' ? 'Taxiing' : now > f.dep && now < f.arr ? 'On schedule time · no live signal yet' : '';
+  $('flive').textContent = msg; $('flive').hidden = !msg; $('flsrc').hidden = !real;
+  const inWin = now > f.dep - DAY; $('steps').hidden = !inWin; $('fl').classList.toggle('slim', !inWin);
+  if (inWin) renderSteps(use, t);
+  // while someone is watching, ask the relay for a fresher position than its 5-minute check
+  if (LIVE && visible && now > f.dep - 30 * MIN && L.s !== 'landed' && now < f.arr + 4 * HOUR && now - lastPoll > 30000) {
+    lastPoll = now; fetch(WORKER, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({room, op: 'live'})}).catch(() => {});
+  }
+}
+let stepKey = '', lastStage = {};
+const stageOf = leg => { const s = get(td() + '/status/' + leg + '/s'); return typeof s === 'number' ? s : -1; };
+function renderSteps(leg, t) {
+  const c = stageOf(leg), k = [cur(), leg, c, who].join(); if (k === stepKey) return; stepKey = k;
+  $('steps').dataset.leg = leg;
+  $('steps').innerHTML = STAGES.map(([em, l], i) => '<button data-s="' + i + '" class="' + (i < c ? 'done' : i === c ? 'cur done' : '') + '"' + (t.who === who ? '' : ' disabled') + '><em>' + em + '</em>' + l + '</button>').join('');
+}
+$('steps').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'), t = trip(); if (!b || !t || t.who !== who) return;
+  write('PUT', td() + '/status/' + $('steps').dataset.leg, {s: +b.dataset.s, t: TS}); hearts(col(who), 6);
+  notifyOther(nameOf(who) + ' ' + heartOf(who), STAGE_MSG[+b.dataset.s]);
+});
+function watchStages() {
+  const t = trip(); if (!loaded || !t) return;
+  for (const leg of ['out', 'back']) {
+    const k = cur() + leg, s = stageOf(leg);
+    if (k in lastStage && s !== lastStage[k] && s >= 0 && t.who !== who) { toast(nameOf(t.who) + ' ' + STAGE_MSG[s], col(t.who)); hearts(col(t.who), s === 4 ? 30 : 10); buzz([40, 60, 40]); }
+    lastStage[k] = s;
+  }
+}
+
+// ===== Our Daily Word (kept in Notion; the relay fills in who posted what) =====
+let wordKey = '';
+function renderWord() {
+  const w = get('/word'), k = JSON.stringify(w || 0) + fmt(Date.now(), ZONE.him, {day: 'numeric'}); if (k === wordKey) return; wordKey = k;
+  $('word').hidden = !w; if (!w) return;
+  const ok = u => /^https:\/\/(www\.notion\.so|app\.notion\.com)\//.test(u || '') ? esc(u) : '#';
+  $('word').innerHTML = '<a class="j" href="' + ok(w.url) + '" target="_blank" rel="noopener" aria-label="Open Our Daily Word">📖</a>' + ['him', 'her'].filter(x => w[x]).map(x => {
+    const e = w[x], days = Math.round((Date.parse(new Date(Date.now()).toLocaleDateString('en-CA', {timeZone: ZONE[x]})) - Date.parse(e.date)) / DAY);
+    const when = days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : fmt(Date.parse(e.date), 'UTC', {month: 'short', day: 'numeric'});
+    return '<a class="e" style="--c:' + col(x) + ';--t:' + tint(x) + '" href="' + ok(e.url) + '" target="_blank" rel="noopener"><small>' + when + '</small>' + esc(e.ref) + '</a>';
+  }).join('');
+}
 
 // ===== Presence =====
 let visible = !document.hidden, holding = false;
 function beat() { write('PATCH', '/presence/' + who, {t: TS, v: visible, h: holding && visible}); }
 setInterval(() => { if (visible) beat(); }, 10000);
-document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (!visible) holding = false; beat(); });
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (!visible) holding = false; beat(); if (visible) { checkVersion(); tick(); } });
 const P = w => get('/presence/' + w) || {};
 const isOn = w => { const p = P(w); return !!(p.v && p.t && Date.now() - p.t < 25000); };
 function ago(t) {
-  const m = Math.round((Date.now() - t) / 60000);
+  const m = Math.round((Date.now() - t) / MIN);
   if (m < 1) return 'just now'; if (m < 60) return m + 'm ago';
   const h = Math.round(m / 60); return h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
 }
@@ -486,8 +539,8 @@ let presName = nameOf(other()), wasOn = null;
 function renderPresence() {
   const on = isOn(other()), p = P(other());
   $('pres').classList.toggle('on', on);
-  $('prestx').textContent = on ? presName + ' is here' : p.t ? presName + ' · ' + ago(p.t) : presName + ' hasn’t opened it yet';
-  if (loaded && wasOn === false && on) toast(presName + ' just opened it ' + (other() === 'her' ? '🧡' : '💜'), col(other()));
+  $('prestx').textContent = on ? presName + ' is here' : p.t ? ago(p.t) : 'Not here yet';
+  if (loaded && wasOn === false && on) toast(presName + ' just opened it ' + heartOf(other()), col(other()));
   if (loaded) wasOn = on;
 }
 
@@ -504,31 +557,30 @@ heart.addEventListener('contextmenu', e => e.preventDefault());
 heart.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setHold(true); } });
 heart.addEventListener('keyup', () => setHold(false));
 window.addEventListener('blur', () => setHold(false));
+const heldTotal = () => Math.max(heldLocal, +get('/held/him') || 0, +get('/held/her') || 0);
+const dur = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? h + 'h ' + m + 'm' : m ? m + 'm ' + s % 60 + 's' : s + 's'; };
 function holdTick() {
-  const them = isOn(other()) && !!P(other()).h;
-  const both = holding && them;
+  const them = isOn(other()) && !!P(other()).h, both = holding && them;
   const himH = who === 'him' ? holding : them, herH = who === 'her' ? holding : them;
   heart.querySelector('.hl').setAttribute('opacity', himH ? 1 : 0);
   heart.querySelector('.hr').setAttribute('opacity', herH ? 1 : 0);
-  heart.classList.toggle('both', both);
-  heart.classList.toggle('mine', holding && !both);
+  heart.classList.toggle('both', both); heart.classList.toggle('mine', holding && !both);
   $('wl').classList.toggle('on', himH); $('wr').classList.toggle('on', herH);
   const now = Date.now();
   if (both) { if (lastT) heldLocal += now - lastT; lastT = now; if (now - lastSave > 3000) { lastSave = now; write('PUT', '/held/' + who, Math.round(heldLocal)); } }
-  else { if (lastT) write('PUT', '/held/' + who, Math.round(heldLocal)); lastT = 0; }
-  if (both && !wasBoth) { buzz([30, 60, 30]); }
+  else if (lastT) { lastT = 0; write('PUT', '/held/' + who, Math.round(heldLocal)); }
+  if (both && !wasBoth) buzz([30, 60, 30]);
   wasBoth = both;
-  const on = isOn(other());
-  $('holdmsg').textContent = both ? 'Holding hands 💜🧡' : holding ? (on ? 'Waiting for ' + presName + '…' : presName + ' isn’t here right now') : them ? presName + ' is holding on — hold back!' : '';
+  $('holdmsg').textContent = both ? 'Holding hands 💜🧡' : holding ? 'Waiting for ' + presName + '…' : them ? presName + ' is holding on' : 'Hold together';
   $('holdmsg').style.color = them && !holding ? col(other()) : '';
-  const tot = Math.max(heldLocal, +get('/held/him') || 0, +get('/held/her') || 0);
-  const mm = Math.floor(tot / 60000), ss = Math.floor(tot / 1000) % 60;
-  $('heldtot').textContent = tot > 0 ? 'Held hands for ' + (mm ? mm + 'm ' : '') + ss + 's so far' : '';
+  const tot = heldTotal(); $('heldtot').textContent = tot > 0 ? dur(tot) : '';
+  document.querySelector('nav [data-p=us]').classList.toggle('dot', them && page !== 'us');
 }
 listeners.push(() => { const h = +get('/held/' + who) || 0; if (h > heldLocal) heldLocal = h; });
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
-// ===== Good morning/night, hugs, thinking of you, we got this =====
+// ===== Good morning/night, hugs, thinking of you, yo más =====
+const greetKind = () => { const h = +fmt(Date.now(), ZONE[who], {hour: 'numeric', hourCycle: 'h23'}); return h >= 4 && h < 12 ? 'gm' : h >= 12 && h < 18 ? 'ga' : 'gn'; };
 document.querySelectorAll('#send [data-k]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.k === 'greet' ? greetKind() : b.dataset.k;
   write('PUT', '/events/' + key(), {f: who, k, t: TS}); queueLove(k);
@@ -537,8 +589,7 @@ document.querySelectorAll('#send [data-k]').forEach(b => b.addEventListener('cli
 function renderGreet() { const [em, l] = GREET[greetKind()]; if ($('glab').textContent !== l) { $('gem').textContent = em; $('glab').textContent = l; } }
 const seen = new Set(); let seeded = false;
 function renderEvents() {
-  const ev = get('/events') || {};
-  const z = () => ({greet: 0, hug: 0, think: 0, ym: 0}), c = {him: z(), her: z()};
+  const ev = get('/events') || {}, z = () => ({greet: 0, hug: 0, think: 0, ym: 0}), c = {him: z(), her: z()};
   const ymSeq = Object.keys(ev).sort().map(id => ev[id]).filter(e => e && e.k === 'ym');
   let rally = ymSeq.length ? 1 : 0; for (let i = ymSeq.length - 1; i > 0 && ymSeq[i].f !== ymSeq[i - 1].f; i--) rally++;
   const lastYm = ymSeq[ymSeq.length - 1];
@@ -548,139 +599,253 @@ function renderEvents() {
     if (!seen.has(id)) { seen.add(id); if (seeded && e.f !== who) { const [em, txt] = KIND[e.k]; toast(em + ' ' + nameOf(e.f) + ' ' + txt, col(e.f)); hearts(col(e.f), e.k === 'hug' ? 18 : 12); if (e.k === 'ym') { toast((rally > 1 ? 'Back and forth ×' + rally + ' — ' : '') + 'your turn 😏', col(who)); } else if (GROUP[e.k] === 'greet') floats(em, 14); buzz([20, 40, 20]); } }
   }
   if (loaded) seeded = true;
-  const o = other(), lab = n => 'you ' + c[who][n] + ' · ' + (o === 'her' ? 'her' : 'him') + ' ' + c[o][n];
-  $('cg').textContent = lab('greet'); $('ch').textContent = lab('hug'); $('ct').textContent = lab('think'); $('cw').textContent = !lastYm ? 'start it' : rally > 1 ? '×' + rally + ' · ' + (lastYm.f === who ? (o === 'her' ? 'her' : 'his') + ' turn' : 'your turn') : (lastYm.f === who ? (o === 'her' ? 'her' : 'his') + ' turn' : 'your turn');
+  const lab = n => '💜 ' + c.him[n] + '  🧡 ' + c.her[n];
+  $('cg').textContent = lab('greet'); $('ch').textContent = lab('hug'); $('ct').textContent = lab('think');
+  $('cw').textContent = !lastYm ? 'Start it' : (rally > 1 ? '×' + rally + ' · ' : '') + (lastYm.f !== who ? 'your turn' : who === 'him' ? 'her turn' : 'his turn');
 }
 
-// ===== Flight status =====
-let lastStage;
-function renderStatus() {
-  const s = get('/status/s'); const cur = typeof s === 'number' ? s : -1;
-  $('steps').innerHTML = STAGES.map(([em, l], i) => '<button data-s="' + i + '" class="' + (i < cur ? 'done' : i === cur ? 'cur done' : '') + '"' + (who === 'her' ? '' : ' disabled') + '><em>' + em + '</em>' + l + '</button>').join('');
-  if (loaded && lastStage !== undefined && cur !== lastStage && cur >= 0 && who === 'him') {
-    toast(nameOf('her') + ' ' + STAGE_MSG[cur], 'var(--o)'); hearts('var(--o)', cur === 4 ? 30 : 10); buzz([40, 60, 40]);
-  }
-  if (loaded) lastStage = cur;
-}
-$('steps').addEventListener('click', e => {
-  const b = e.target.closest('[data-s]'); if (!b || who !== 'her') return;
-  write('PUT', '/status', {s: +b.dataset.s, t: TS}); hearts('var(--o)', 6);
-  notifyOther(nameOf('her') + ' 🧡', STAGE_MSG[+b.dataset.s]);
-});
-
-// ===== Love notes =====
-const SLOTS = [{id: 'welcome', label: 'Open me first'}].concat(DAYS.map(([d, n]) => ({id: 'd' + d, day: d, label: n + ' morning'})), [{id: 'land', label: 'The moment she lands'}]);
-const unlock = (slot, rcpt) => slot.id === 'welcome' ? 0 : slot.id === 'land' ? ARRIVE : Date.UTC(2026, 11, slot.day, SEVEN[rcpt]);
-const slotLabel = (slot, rcpt) => slot.id === 'land' ? (rcpt === 'her' ? 'The moment you land' : 'The moment she lands') : slot.label;
+// ===== Love notes for the current trip =====
+const slots = t => (t.days || []).map(d => ({id: d, day: d})).concat([{id: 'land'}]);
+const unlock = (sl, rcpt) => sl.id === 'land' ? effArr('out') : zoned(sl.day, 7, ZONE[rcpt]);
+const dayName = d => fmt(Date.parse(d), 'UTC', {weekday: 'long'}) + (d.slice(5) === '12-25' ? ' · Christmas 🎄' : '');
+const landLabel = (t, w) => t.who === w ? 'When I land' : 'When ' + tripName + ' lands';
+const slotLabel = (sl, t) => sl.day ? dayName(sl.day) : landLabel(t, who);
 function until(t) {
-  const m = Math.ceil((t - Date.now()) / 60000);
-  if (m < 60) return 'in ' + m + 'm';
-  const h = Math.floor(m / 60); if (h < 24) return 'in ' + h + 'h ' + (m % 60) + 'm';
-  return 'opens ' + fmt(t, ZONE[who], {weekday: 'short', hour: 'numeric'});
+  const m = Math.ceil((t - Date.now()) / MIN); if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60); return h < 24 ? h + 'h ' + (m % 60) + 'm' : fmt(t, ZONE[who], {weekday: 'short', hour: 'numeric'});
 }
-const readSet = new Set(JSON.parse(lget('ttb-read-' + who) || '[]'));
+let readSet; const loadRead = () => { try { readSet = new Set(JSON.parse(lget('ttb-read-' + who) || '[]')); } catch (e) { readSet = new Set(); } }; loadRead();
+const noteKey = (id, n) => cur() + ':' + id + ':' + n.x.length;
 let readKey = '';
 function renderReadNotes(fromTick) {
-  const o = other(), notes = get('/notes/' + o) || {};
-  const rows = SLOTS.map(sl => {
-    const t = unlock(sl, who), open = Date.now() >= t, n = notes[sl.id], has = !!(n && n.x && n.x.trim());
-    return {sl, t, open, has, unread: open && has && !readSet.has(sl.id + ':' + n.x.length)};
+  const t = trip(); if (!t || !t.out) { $('nread').innerHTML = '<p class="empty">No trip yet</p>'; return; }
+  const notes = get(td() + '/notes/' + other()) || {};
+  const rows = slots(t).map(sl => {
+    const at = unlock(sl, who), open = Date.now() >= at, n = notes[sl.id], has = !!(n && n.x && n.x.trim());
+    return {sl, at, open, has, unread: open && has && !readSet.has(noteKey(sl.id, n))};
   });
-  const k = rows.map(r => [r.open, r.has, r.unread, r.open ? '' : until(r.t)].join()).join('|');
+  document.querySelector('nav [data-p=notes]').classList.toggle('dot', rows.some(r => r.unread));
+  const k = cur() + who + rows.map(r => [r.open, r.has, r.unread, r.open ? '' : until(r.at)].join()).join('|');
   if (fromTick && k === readKey) return; readKey = k;
   $('nread').innerHTML = rows.map(r => {
-    const lab = esc(slotLabel(r.sl, who));
-    if (!r.open) return '<div class="note locked"><em>🔒</em><div><b>' + lab + '</b><span>' + esc(r.sl.id === 'land' ? (who === 'her' ? 'opens when you land' : 'opens when she lands') : until(r.t)) + '</span></div></div>';
-    if (!r.has) return '<div class="note locked open"><em>💌</em><div><b>' + lab + '</b><span>' + esc(nameOf(o)) + ' hasn’t written this one yet</span></div></div>';
-    return '<button class="note open' + (r.unread ? ' new' : '') + '" data-n="' + r.sl.id + '"><em>💌</em><div><b>' + lab + '</b><span>From ' + esc(nameOf(o)) + '</span></div>' + (r.unread ? '<span class="r">New</span>' : '') + '</button>';
+    const lab = '<b>' + esc(slotLabel(r.sl, t)) + '</b>';
+    if (!r.open) return '<div class="note locked"><em>🔒</em><div>' + lab + '</div><span class="r">' + esc(r.sl.id === 'land' ? '' : until(r.at)) + '</span></div>';
+    if (!r.has) return '<div class="note locked"><em>✉️</em><div>' + lab + '</div><span class="r">Empty</span></div>';
+    return '<button class="note open' + (r.unread ? ' new' : '') + '" data-n="' + esc(r.sl.id) + '"><em>💌</em><div>' + lab + '</div>' + (r.unread ? '<span class="r">New</span>' : '') + '</button>';
   }).join('');
+}
+function showNote(title, text, from) {
+  $('ntitle').textContent = title; $('nmsg').textContent = text;
+  $('nfrom').textContent = '— ' + nameOf(from) + ' ' + heartOf(from); $('nfrom').style.color = col(from); $('noteov').classList.add('on');
 }
 $('nread').addEventListener('click', e => {
-  const b = e.target.closest('[data-n]'); if (!b) return;
-  const sl = SLOTS.find(s => s.id === b.dataset.n), n = (get('/notes/' + other()) || {})[sl.id];
-  if (!n) return;
-  $('ntitle').textContent = slotLabel(sl, who);
-  $('nmsg').textContent = n.x;
-  $('nfrom').textContent = '— ' + nameOf(other()) + ' ' + (other() === 'her' ? '🧡' : '💜');
-  $('noteov').classList.add('on');
-  readSet.add(sl.id + ':' + n.x.length); lset('ttb-read-' + who, JSON.stringify([...readSet])); readKey = ''; renderReadNotes();
+  const b = e.target.closest('[data-n]'), t = trip(); if (!b || !t) return;
+  const sl = slots(t).find(s => s.id === b.dataset.n), n = get(td() + '/notes/' + other() + '/' + sl.id); if (!n) return;
+  showNote(slotLabel(sl, t), n.x, other());
+  readSet.add(noteKey(sl.id, n)); lset('ttb-read-' + who, JSON.stringify([...readSet])); renderReadNotes();
 });
 $('nclose').onclick = () => $('noteov').classList.remove('on');
+let edKey = '';
 function buildEditors() {
-  const o = other();
-  $('nwrite').innerHTML = '<p class="sub">' + (o === 'her' ? 'She' : 'He') + ' can’t open each one until its time. Saves as you type.</p>' + SLOTS.map(sl => {
-    const t = unlock(sl, o);
-    const when = sl.id === 'welcome' ? (o === 'her' ? 'Shows the first time she opens it' : 'He can read it right away') : 'Opens ' + fmt(t, ZONE[o], {weekday: 'short', hour: 'numeric', minute: '2-digit'}) + (o === 'her' ? ' her time' : ' his time');
-    const lab = sl.id === 'land' ? (o === 'her' ? 'When she lands' : 'When I land') : sl.label;
-    return '<div class="ed"><label for="ed-' + sl.id + '">' + esc(lab) + '<span>' + esc(when) + '</span></label><textarea id="ed-' + sl.id + '" data-slot="' + sl.id + '" maxlength="3000" placeholder="Write something sweet…"></textarea><div class="saved" id="sv-' + sl.id + '"></div></div>';
-  }).join('');
-  fillEditors();
-}
-function fillEditors() {
-  const mine = get('/notes/' + who) || {};
+  const t = trip(), o = other(), k = who + cur() + JSON.stringify((t && t.days) || 0);
+  if (k !== edKey) {
+    edKey = k;
+    $('nwrite').innerHTML = !t || !t.out ? '<p class="empty">No trip yet</p>' : slots(t).map(sl => {
+      const when = sl.day ? fmt(unlock(sl, o), ZONE[o], {month: 'short', day: 'numeric'}) + ', 7 AM' : 'At landing';
+      return '<div class="ed"><label for="ed-' + esc(sl.id) + '">' + esc(slotLabel(sl, t)) + '<span>' + esc(when) + '</span></label><textarea id="ed-' + esc(sl.id) + '" data-slot="' + esc(sl.id) + '" maxlength="3000"></textarea><div class="saved" id="sv-' + esc(sl.id) + '"></div></div>';
+    }).join('');
+  }
+  const mine = get(td() + '/notes/' + who) || {};
   document.querySelectorAll('#nwrite textarea').forEach(ta => { if (document.activeElement !== ta && !ta.dataset.dirty) ta.value = (mine[ta.dataset.slot] || {}).x || ''; });
 }
 const timers = {};
 $('nwrite').addEventListener('input', e => {
   const ta = e.target.closest('textarea'); if (!ta) return;
-  const id = ta.dataset.slot; ta.dataset.dirty = '1'; $('sv-' + id).textContent = 'Saving…';
-  clearTimeout(timers[id]);
-  timers[id] = setTimeout(() => {
-    const v = ta.value;
-    (v.trim() ? write('PUT', '/notes/' + who + '/' + id, {x: v, t: TS}) : write('DELETE', '/notes/' + who + '/' + id))
-      .then(() => { delete ta.dataset.dirty; $('sv-' + id).textContent = 'Saved ✓'; });
+  const id = ta.dataset.slot, path = td() + '/notes/' + who + '/' + id, sv = $('sv-' + id);
+  ta.dataset.dirty = '1'; sv.textContent = 'Saving…'; clearTimeout(timers[id]);
+  timers[id] = setTimeout(async () => {
+    const v = ta.value, ok = await (v.trim() ? write('PUT', path, {x: v, t: TS}) : write('DELETE', path));
+    if (ok && ta.value === v) { delete ta.dataset.dirty; sv.textContent = 'Saved ✓'; }
+    else if (!ok) { sv.textContent = 'Not saved — trying again…'; timers[id] = setTimeout(() => ta.dispatchEvent(new Event('input', {bubbles: true})), 4000); }
   }, 600);
 });
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x === b));
-  $('nread').hidden = b.dataset.t !== 'read'; $('nwrite').hidden = b.dataset.t !== 'write';
+  document.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('sel', x === b); $(x.dataset.t).hidden = x !== b; });
 }));
 
-// ===== Shared list =====
+// ===== To-do list for the current trip =====
 $('addf').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('addi').value.trim(); if (!v) return;
-  write('PUT', '/list/' + key(), {x: v, by: who, d: false}); $('addi').value = '';
+  e.preventDefault(); const v = $('addi').value.trim(); if (!v || !cur()) return;
+  write('PUT', td() + '/list/' + key(), {x: v, by: who, d: false}); $('addi').value = '';
 });
 function renderList() {
-  const l = get('/list') || {}, ids = Object.keys(l).sort();
-  $('items').innerHTML = ids.length ? ids.map(id => {
+  const l = get(td() + '/list') || {};
+  $('items').innerHTML = Object.keys(l).sort().map(id => {
     const it = l[id] || {};
     return '<li class="' + (it.d ? 'd' : '') + '" style="--c:' + col(it.by) + '"><button class="tgl" data-tg="' + esc(id) + '"><span class="ck">' + (it.d ? '✓' : '') + '</span><span class="tx">' + esc(it.x) + '</span></button><button class="x" data-rm="' + esc(id) + '" aria-label="Remove">×</button></li>';
-  }).join('') : '<li class="empty">Nothing yet — add the first thing.</li>';
+  }).join('');
 }
 $('items').addEventListener('click', e => {
-  const t = e.target.closest('[data-tg]'), r = e.target.closest('[data-rm]');
-  if (t) { const it = get('/list/' + t.dataset.tg); if (it) write('PATCH', '/list/' + t.dataset.tg, {d: !it.d}); }
-  if (r) write('DELETE', '/list/' + r.dataset.rm);
+  const t = e.target.closest('[data-tg]'), r = e.target.closest('[data-rm]'), L = td() + '/list/';
+  if (t) { const it = get(L + t.dataset.tg); if (it) write('PATCH', L + t.dataset.tg, {d: !it.d}); }
+  if (r) write('DELETE', L + r.dataset.rm);
 });
 
-// ===== Welcome / setup / share =====
-function maybeWelcome() {
-  if (who !== 'her' || !loaded || lget('ttb-welcomed') || $('welcome').classList.contains('on')) return;
-  const w = (get('/notes/him/welcome') || {}).x;
-  $('wtitle').textContent = 'Hi ' + nameOf('her');
-  $('wmsg').textContent = w || "I made this for us, so we can count down together until you're here. Tap things, say good morning, hold the heart with me.\n\nTe extraño mucho.";
-  $('wfrom').textContent = '— your ' + nameOf('him') + ' 💜';
-  $('welcome').classList.add('on');
+// ===== Photos: kept beside the room (not in this page), resized on the phone, cached per device =====
+const mem = {}; let store = null;
+const imgCache = () => store || (store = (window.caches ? caches.open('ttb-img') : Promise.reject()).catch(() => null));
+const imgUrl = (k, id) => ROOMS + room + 'photos/' + k + '/' + id + '.json';
+async function imgBlob(k, id) {
+  if (!LIVE) return mem[k + id] || null;
+  const c = await imgCache(), req = 'https://photos.local/' + room + '/' + k + '/' + id;
+  if (c) { const hit = await c.match(req).catch(() => null); if (hit) return hit.blob(); }
+  const r = await fetch(imgUrl(k, id)); if (!r.ok) return null;
+  const s = await r.json(); if (!s || !/^data:image\/jpeg;base64,/.test(s)) return null;
+  const b = await (await fetch(s)).blob();
+  if (c) c.put(req, new Response(b)).catch(() => {});
+  return b;
 }
-$('wgo').onclick = () => { lset('ttb-welcomed', '1'); $('welcome').classList.remove('on'); hearts('var(--p)', 16); };
+const thumbs = {};
+const thumb = id => thumbs[id] || (thumbs[id] = imgBlob('t', id).then(b => b ? URL.createObjectURL(b) : null).catch(() => { delete thumbs[id]; return null; }));
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function shrink(img, max, q) {
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+async function putImg(k, id, data) {
+  if (!LIVE) { mem[k + id] = await (await fetch(data)).blob(); return; }
+  const r = await fetch(imgUrl(k, id), {method: 'PUT', body: JSON.stringify(data)}); if (!r.ok) throw 0;
+}
+let uploading = false;
+async function addPhotos(files, tid) {
+  if (uploading) return; uploading = true; let ok = 0;
+  const list = [...files], lab = () => document.querySelectorAll('.ph label span').forEach(s => s.textContent = uploading ? ok + 1 + '/' + list.length : '+');
+  for (const f of list) {
+    if (ok < list.length) lab();
+    const src = URL.createObjectURL(f);
+    try {
+      const im = await loadImg(src), id = key();
+      await putImg('f', id, shrink(im, 1600, .8)); await putImg('t', id, shrink(im, 260, .7));
+      if (await write('PUT', '/photos/' + id, {by: who, trip: tid, t: TS})) ok++;
+    } catch (e) {}
+    URL.revokeObjectURL(src);
+  }
+  uploading = false; lab();
+  toast(ok === list.length ? ok + (ok === 1 ? ' photo added' : ' photos added') : ok + ' of ' + list.length + ' added — try the rest again', col(who));
+}
+// shuffling backdrop
+let deck = [], shown = null, bdBusy = false, bdAt = 0; const bd = $('bd').children;
+async function nextPhoto() {
+  const ids = Object.keys(get('/photos') || {});
+  document.body.classList.toggle('pics', !!ids.length && !!shown);
+  if (!ids.length) { for (const i of bd) i.classList.remove('on'); shown = null; return; }
+  if (bdBusy || !visible || (ids.length === 1 && shown === ids[0])) return;
+  bdBusy = true; bdAt = Date.now();
+  try {
+    deck = deck.filter(x => ids.includes(x));
+    if (!deck.length) { deck = ids.filter(x => x !== shown); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } }
+    const id = deck.pop() || ids[0], b = await imgBlob('f', id);
+    if (b) {
+      const inn = bd[0].classList.contains('on') ? bd[1] : bd[0], out = inn === bd[0] ? bd[1] : bd[0], url = URL.createObjectURL(b);
+      await new Promise((ok, no) => { inn.onload = ok; inn.onerror = no; inn.src = url; });
+      if (inn._u) URL.revokeObjectURL(inn._u); inn._u = url;
+      inn.classList.add('on'); out.classList.remove('on'); shown = id; document.body.classList.add('pics');
+    }
+  } catch (e) {}
+  bdBusy = false;
+}
+setInterval(nextPhoto, 10000);
+listeners.push(() => { const p = get('/photos') || {}; if (shown ? !p[shown] : Object.keys(p).length && Date.now() - bdAt > 1500) nextPhoto(); });
+let vid = null, vArm = false;
+async function viewPhoto(id) {
+  const b = await imgBlob('f', id); if (!b) return;
+  vid = id; vArm = false; $('vrm').textContent = 'Remove'; if ($('vimg').src) URL.revokeObjectURL($('vimg').src);
+  $('vimg').src = URL.createObjectURL(b); $('view').classList.add('on');
+}
+$('vclose').onclick = () => $('view').classList.remove('on');
+$('vrm').onclick = () => {
+  if (!vArm) { vArm = true; $('vrm').textContent = 'Tap again to remove'; return; }
+  write('DELETE', '/photos/' + vid); if (LIVE) for (const k of ['f', 't']) fetch(imgUrl(k, vid), {method: 'DELETE'}).catch(() => {});
+  $('view').classList.remove('on');
+};
+
+// ===== Trips page =====
+const OLD_DAYS = {welcome: 'Open me first', d13: 'Sunday', d14: 'Monday', d15: 'Tuesday', d16: 'Wednesday', d17: 'Thursday', d18: 'Friday', land: 'The landing'};
+const dates = t => { const o = {month: 'short', day: 'numeric'}; return fmt(t.start, 'UTC', o) + ' – ' + fmt(t.end, 'UTC', o) + ', ' + fmt(t.end, 'UTC', {year: 'numeric'}); };
+// where a trip's notes and list live: the first trip predates /td and stays at its original paths
+const at = (id, t, k) => get((t.old ? '' : td(id)) + '/' + k) || {};
+const ended = t => Date.now() > (t.cut || t.end + 2 * DAY);
+function sortedTrips() { const T = get('/trips') || {}; return Object.keys(T).filter(id => T[id]).sort((a, b) => T[b].start - T[a].start).map(id => [id, T[id]]); }
+function stats(id, t, prev) {
+  const from = prev ? prev[1].cut || 0 : 0, n = {hug: 0, think: 0, greet: 0, ym: 0, kiss: 0}, ev = get('/events') || {};
+  for (const i in ev) { const e = ev[i]; if (!e || !(e.t > from && e.t <= (t.cut || Infinity))) continue; const g = e.k === 'kiss' ? 'kiss' : GROUP[e.k]; if (g) n[g]++; }
+  const snap = x => +get(td(x) + '/held') || 0, held = (ended(t) ? snap(id) : heldTotal()) - (prev ? snap(prev[0]) : 0);
+  return [[held > 999 && '🤝 ' + dur(held)], [n.kiss && '💋 ' + n.kiss], [n.hug && '🤗 ' + n.hug], [n.think && '💭 ' + n.think], [n.greet && '☀️ ' + n.greet], [n.ym && '❤️ ' + n.ym]].map(x => x[0]).filter(Boolean);
+}
+let tripsKey = '';
+function renderTrips() {
+  if (page !== 'trips' || uploading || document.activeElement && document.activeElement.classList.contains('t')) return;
+  const T = sortedTrips(), ph = get('/photos') || {}, now = Date.now();
+  const html = T.map(([id, t], i) => {
+    const started = now >= t.start, notes = at(id, t, 'notes'), list = at(id, t, 'list'), past = ended(t);
+    const pics = Object.keys(ph).filter(p => ph[p] && ph[p].trip === id).sort();
+    const nrows = !past ? [] : ['him', 'her'].flatMap(w => Object.keys(notes[w] || {}).filter(s => notes[w][s] && notes[w][s].x).map(s => ({w, s, l: t.old ? OLD_DAYS[s] || s : s === 'land' ? 'The landing' : dayName(s)})));
+    const order = Object.keys(OLD_DAYS); nrows.sort((a, b) => t.old ? order.indexOf(a.s) - order.indexOf(b.s) : a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
+    const items = past ? Object.keys(list).sort().map(k => list[k]).filter(Boolean) : [];
+    return '<section class="card trip" data-id="' + esc(id) + '"><input type="text" class="t" aria-label="Trip name" maxlength="60" value="' + esc(t.title) + '"><p class="sub">' + esc(dates(t)) + '</p>'
+      + (started ? '<div class="stats">' + stats(id, t, T[i + 1]).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + photoGrid(pics)
+      + (nrows.length ? '<details' + (openD.has(id + 'n') ? ' open' : '') + ' data-d="' + esc(id) + 'n"><summary>Love notes</summary><div class="nlist">' + nrows.map(r => '<button class="note" data-w="' + r.w + '" data-s="' + esc(r.s) + '"><em style="background:' + tint(r.w) + '">' + heartOf(r.w) + '</em><div><b>' + esc(r.l) + '</b></div></button>').join('') + '</div></details>' : '')
+      + (items.length ? '<details' + (openD.has(id + 'l') ? ' open' : '') + ' data-d="' + esc(id) + 'l"><summary>To do</summary>' + items.map(x => '<p class="li" style="--c:' + col(x.by) + '"><b>' + (x.d ? '✓' : '○') + '</b> ' + esc(x.x) + '</p>').join('') + '</details>' : '')
+      + '</section>';
+  }).join('') + '<section class="card trip" data-id=""><h2>More of us</h2>' + photoGrid(Object.keys(ph).filter(p => ph[p] && !(get('/trips') || {})[ph[p].trip]).sort()) + '</section>';
+  if (html === tripsKey) return; tripsKey = html;
+  $('pg-trips').innerHTML = html;
+  document.querySelectorAll('#pg-trips [data-ph]').forEach(async b => { const u = await thumb(b.dataset.ph); if (u) { const i = new Image(); i.alt = ''; i.src = u; b.replaceChildren(i); } });
+}
+const openD = new Set();
+const photoGrid = ids => '<div class="ph">' + ids.map(p => '<button data-ph="' + esc(p) + '" aria-label="Open photo"></button>').join('') + '<label><span>+</span><input type="file" accept="image/*" multiple aria-label="Add photos"></label></div>';
+$('pg-trips').addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.d; if (d) openD[e.target.open ? 'add' : 'delete'](d); }, true);
+$('pg-trips').addEventListener('click', e => {
+  const p = e.target.closest('[data-ph]'), n = e.target.closest('[data-s]');
+  if (p) viewPhoto(p.dataset.ph);
+  if (n) { const id = n.closest('.trip').dataset.id, x = at(id, get('/trips/' + id), 'notes')[n.dataset.w][n.dataset.s]; showNote(n.querySelector('b').textContent, x.x, n.dataset.w); }
+});
+$('pg-trips').addEventListener('change', e => {
+  const id = e.target.closest('.trip').dataset.id;
+  if (e.target.type === 'file') { if (e.target.files.length) addPhotos(e.target.files, id || null).then(() => { tripsKey = ''; renderTrips(); }); }
+  else if (e.target.value.trim()) write('PATCH', '/trips/' + id, {title: e.target.value.trim()});
+});
+$('pg-trips').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('t')) e.target.blur(); });
+// keep the hand-holding total as it stood when a trip ended
+function snapHeld() { if (!loaded) return; for (const [id, t] of sortedTrips()) if (ended(t) && get(td(id) + '/held') === undefined) write('PUT', td(id) + '/held', Math.round(heldTotal())); }
+
+// ===== Pages =====
+let page = 'home';
+function go(p) {
+  page = p; document.body.classList.toggle('on-home', p === 'home');
+  document.querySelectorAll('.page').forEach(x => x.classList.toggle('on', x.id === 'pg-' + p));
+  document.querySelectorAll('nav button').forEach(x => { x.classList.toggle('sel', x.dataset.p === p); x.setAttribute('aria-current', x.dataset.p === p ? 'page' : 'false'); });
+  window.scrollTo(0, 0); renderTrips(); holdTick();
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.p)));
+$('gear').onclick = () => { renderNotif(); $('sheet').classList.add('on'); };
+$('sclose').onclick = () => $('sheet').classList.remove('on');
 $('fclose').onclick = () => $('finale').classList.remove('on');
-async function copyHer(btn) {
-  if (!LIVE) { toast('Her link works once the app is connected', 'var(--soft)'); return; }
-  try { await navigator.clipboard.writeText(herLink()); btn.textContent = 'Copied ✓'; }
-  catch (e) { btn.textContent = 'Press and hold the link above to copy'; }
-  setTimeout(() => btn.textContent = 'Copy her link', 2500);
+document.querySelectorAll('.ov').forEach(o => { if (o.id !== 'linkov') o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }); });
+async function copyLink(btn, w, label) {
+  try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + room + '-' + w); btn.textContent = 'Copied ✓'; } catch (e) { btn.textContent = 'Couldn’t copy'; }
+  setTimeout(() => btn.textContent = label, 2000);
 }
-$('copy1').onclick = () => copyHer($('copy1'));
-$('copy2').onclick = () => copyHer($('copy2'));
-$('setupdone').onclick = () => { lset('ttb-setup-done', '1'); $('setup').classList.remove('on'); };
+$('cpme').onclick = () => copyLink($('cpme'), who, 'Copy my link');
+$('cpher').onclick = () => copyLink($('cpher'), 'her', 'Copy her link');
 
 // ===== Effects =====
 const HEART = c => '<svg viewBox="0 0 100 92"><path style="fill:' + c + '" d="M50 88C20 66 3 50 3 28 3 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 25 10 25 25 0 22-17 38-47 60z"/></svg>';
 function hearts(c, n) {
   for (let i = 0; i < n; i++) {
-    const d = document.createElement('div'); d.className = 'fh';
-    const s = 18 + Math.random() * 30;
+    const d = document.createElement('div'); d.className = 'fh'; const s = 18 + Math.random() * 30;
     d.style.cssText = 'left:' + (5 + Math.random() * 90) + '%;width:' + s + 'px;--x:' + (Math.random() * 80 - 40) + 'px;--r:' + (Math.random() * 60 - 30) + 'deg;--d:' + (2.2 + Math.random() * 2) + 's;animation-delay:' + (Math.random() * .6) + 's';
     d.innerHTML = HEART(c); $('fx').appendChild(d); setTimeout(() => d.remove(), 5000);
   }
@@ -705,27 +870,7 @@ function toast(text, c) {
   $('toasts').appendChild(t); setTimeout(() => t.remove(), 3700);
 }
 
-// ===== Preview helpers =====
-document.querySelectorAll('#pv [data-as]').forEach(b => b.addEventListener('click', () => {
-  holding = false; who = b.dataset.as; lset('ttb-as', who); presName = nameOf(other()); wasOn = null; lastStage = undefined; applyWho(); beat(); maybeWelcome();
-}));
-$('fkiss').onclick = () => write('PUT', '/events/' + key(), {f: other(), k: pick(['gm', 'gn', 'hug', 'think', 'ym']), t: TS});
-$('fhold').onclick = () => {
-  write('PATCH', '/presence/' + other(), {t: TS, v: true, h: true});
-  setTimeout(() => write('PATCH', '/presence/' + other(), {t: TS, v: true, h: false}), 8000);
-  toast('Pretending for 8 seconds — hold the heart now', 'var(--soft)');
-};
-$('fstat').onclick = () => {
-  if (who === 'her') { toast('Switch to "You" to see her updates arrive', 'var(--soft)'); return; }
-  const s = get('/status/s'); write('PUT', '/status', {s: typeof s === 'number' ? (s + 1) % 5 : 0, t: TS});
-};
-
-// ===== Render =====
-function renderAll() { renderEvents(); renderStatus(); renderReadNotes(); renderList(); fillEditors(); renderPresence(); holdTick(); }
-listeners.push(() => { renderAll(); maybeWelcome(); });
-setInterval(() => { presName = nameOf(other()); }, 30000);
 // ===== Push notifications =====
-const heartOf = w => w === 'him' ? '💜' : '🧡';
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -756,56 +901,74 @@ async function saveSub() {
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(VAPID_PUB)});
   const j = sub.toJSON();
-  await write('PUT', '/push/' + who + '/' + dev, {endpoint: j.endpoint, keys: j.keys, t: TS});
+  if (!await write('PUT', '/push/' + who + '/' + dev, {endpoint: j.endpoint, keys: j.keys, t: TS})) throw 0;
 }
 async function enablePush(btn) {
   btn.disabled = true; btn.textContent = 'One sec…';
-  try {
-    const perm = await Notification.requestPermission();
-    if (perm === 'granted') { await saveSub(); lset('ttb-push-on', '1'); toast('Notifications are on 🔔', col(who)); }
-  } catch (e) { toast('Couldn’t turn them on — try again', 'var(--soft)'); }
+  try { if (await Notification.requestPermission() === 'granted') { await saveSub(); lset('ttb-push-on', '1'); } }
+  catch (e) { toast('Couldn’t turn them on — try again', 'var(--soft)'); }
   renderNotif();
 }
 function renderNotif() {
-  const box = $('notif'), nb = $('nbody');
-  box.classList.toggle('on', !!(WORKER && LIVE)); box.classList.remove('done');
-  if (!WORKER || !LIVE) return;
-  const o = nameOf(other());
-  if (isIOS && !standalone) {
-    $('nh').textContent = 'Get notified 🔔';
-    nb.innerHTML = '<p class="sub">So your phone buzzes when ' + esc(o) + ' says good morning or holds your hand, even when this is closed:</p><ol><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Us</b> from your Home Screen and tap <b>Turn on notifications</b> there.</li></ol>';
-    return;
-  }
-  if (!canPush) { $('nh').textContent = 'Notifications'; nb.innerHTML = '<p class="sub">This browser can’t show notifications.</p>'; return; }
-  if (Notification.permission === 'denied') { $('nh').textContent = 'Notifications are off'; nb.innerHTML = '<p class="sub">They were blocked. Turn them back on in Settings → Notifications → Us.</p>'; return; }
-  if (Notification.permission === 'granted' && lget('ttb-push-on')) {
-    box.classList.add('done'); $('nh').textContent = 'Notifications are on 🔔';
-    nb.innerHTML = '<div class="row"><button class="ghost" id="ntest">Send me a test</button><span class="sub" id="nres"></span></div>';
+  const nb = $('nbody'), need = isIOS && !standalone, on = canPush && Notification.permission === 'granted' && lget('ttb-push-on');
+  $('gear').classList.toggle('dot', LIVE && !on && (need || canPush));
+  $('notif').hidden = !LIVE; if (!LIVE) return;
+  if (need) { nb.innerHTML = '<ol><li>Safari: <b>Share → Add to Home Screen</b></li><li>Open <b>Us</b> from there</li></ol>'; return; }
+  if (!canPush) { nb.innerHTML = '<p class="sub">Not available in this browser</p>'; return; }
+  if (Notification.permission === 'denied') { nb.innerHTML = '<p class="sub">Blocked. Settings → Notifications → Us</p>'; return; }
+  if (on) {
+    nb.innerHTML = '<div class="row"><b style="color:var(--me)">On</b><button class="ghost" id="ntest">Test</button><span class="sub" id="nres"></span></div>';
     $('ntest').onclick = async () => {
-      $('nres').textContent = 'Sending…';
-      const r = await relay(who, 'Test 🔔', 'It works! You’ll get these when ' + o + ' sends you love ' + heartOf(other()));
-      $('nres').textContent = r && r.sent ? 'Sent — check your notifications' : 'Didn’t go through — turn them on again';
-      if (!(r && r.sent)) { try { ls && ls.removeItem('ttb-push-on'); } catch (e) {} setTimeout(renderNotif, 2500); }
+      $('nres').textContent = 'Sending…'; const r = await relay(who, 'Test 🔔', 'It works 💜🧡');
+      $('nres').textContent = r && r.sent ? 'Sent ✓' : 'Didn’t go through';
+      if (r && !r.sent) { try { ls && ls.removeItem('ttb-push-on'); } catch (e) {} setTimeout(renderNotif, 2500); }
     };
     return;
   }
-  $('nh').textContent = 'Get notified 🔔';
-  nb.innerHTML = '<p class="sub">Your phone will buzz when ' + esc(o) + ' says good morning or goodnight, sends a hug, holds your hand' + (who === 'him' ? ', or updates her trip' : '') + ', and when a new love note opens at 7 AM.</p><div class="row"><button class="btn" id="non">Turn on notifications</button></div>';
-  $('non').onclick = () => enablePush($('non'));
+  nb.innerHTML = '<div class="row"><button class="ghost" id="non">Turn on</button></div>'; $('non').onclick = () => enablePush($('non'));
 }
-if (canPush && LIVE) {
-  navigator.serviceWorker.register('sw.js').then(() => {
-    if (Notification.permission === 'granted' && lget('ttb-push-on')) saveSub().catch(() => {});
-  }).catch(() => {});
+if (canPush && LIVE) navigator.serviceWorker.register('sw.js').then(() => { if (Notification.permission === 'granted' && lget('ttb-push-on')) saveSub().catch(() => {}); }).catch(() => {});
+
+// ===== Releases: a phone that kept the page open reloads once when a new version is out =====
+async function checkVersion() {
+  if (!LIVE || document.querySelector('[data-dirty]')) return;
+  try {
+    const r = await fetch('version.txt', {cache: 'no-store'}); if (!r.ok) return; const v = (await r.text()).trim();
+    if (v && v !== VERSION && sessionStorage.getItem('ttb-rl') !== v) { sessionStorage.setItem('ttb-rl', v); location.reload(); }
+  } catch (e) {}
 }
-if (NEEDLINK) $('linkov').classList.add('on');
+
+// ===== One-time trip setup carried by a link =====
+async function runSetup() {
+  if (!setup || !loaded || !LIVE) return; const s = setup; setup = null;
+  try {
+    const o = JSON.parse(new TextDecoder().decode(unb64u(s)));
+    for (const id in o.trips) if (!get('/trips/' + id) || id === o.cur) if (!await write('PUT', '/trips/' + id, o.trips[id])) throw 0;
+    if (!await write('PUT', '/cur', o.cur)) throw 0;
+    toast('Trip added ✈️', col(who));
+  } catch (e) { toast('Trip didn’t save — open the link again', 'var(--soft)'); }
+}
+
+// ===== Start =====
+function applyWho() {
+  document.body.classList.remove('him', 'her'); document.body.classList.add(who);
+  $('greet').textContent = 'Hi ' + nameOf(who); $('wl').textContent = who === 'him' ? 'you' : nameOf('him'); $('wr').textContent = who === 'her' ? 'you' : nameOf('her');
+  $('cpher').hidden = who !== 'him' || !LIVE; $('cpme').hidden = !LIVE; $('share').hidden = !LIVE;
+  document.querySelectorAll('#pv [data-as]').forEach(b => b.classList.toggle('sel', b.dataset.as === who));
+  stepKey = readKey = edKey = tripsKey = ''; loadRead(); renderAll(); tick();
+}
+function renderAll() { renderEvents(); watchStages(); renderWord(); buildEditors(); renderReadNotes(true); renderList(); renderTrips(); snapHeld(); }
+listeners.push(() => { runSetup(); renderAll(); tick(); });
+$('pv').hidden = LIVE;
+document.querySelectorAll('#pv [data-as]').forEach(b => b.addEventListener('click', () => { holding = false; who = b.dataset.as; lset('ttb-as', who); presName = tripName = nameOf(other()); wasOn = null; applyWho(); beat(); }));
 $('linkgo').onclick = () => {
   const m = $('linkin').value.trim().match(LINK_RE);
   if (!m) { $('linkin').value = ''; $('linkin').placeholder = 'That doesn’t look like your link'; return; }
-  lset('ttb-link', m[1] + '-' + m[2]); location.hash = m[1] + '-' + m[2]; location.reload();
+  lset('ttb-link', m[1] + '-' + m[2]); location.hash = m[0].slice(1); location.reload();
 };
-renderNotif();
-applyWho(); beat(); maybeWelcome();
+if (NEEDLINK) $('linkov').classList.add('on');
+setInterval(() => { presName = nameOf(other()); }, 30000);
+renderNotif(); applyWho(); beat(); go('home'); checkVersion(); setInterval(tick, 1000);
 }
 </script>
 </body>
