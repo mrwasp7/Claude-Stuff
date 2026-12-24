@@ -1,17 +1,13 @@
 // Relay for the "Until you're here" app (docs/us). Runs as a free Cloudflare Worker.
 //  - sends Web Push notifications the page asks for
-//  - every 5 minutes (cron "*/5 * * * *"): announces 7 AM love notes, follows the plane on
-//    travel days, and checks the shared Bible journal in Notion for new entries
+//  - every 5 minutes (cron "*/5 * * * *"): announces 7 AM love notes and follows the plane on
+//    travel days
 // Trip dates and flights live in the private database, never in this repo.
 //
-// Before deploying, fill in the placeholders (the filled copy is not kept in the repo) and
-// add a secret named NOTION_TOKEN (a read-only Notion integration shared with the journal).
+// Before deploying, fill in the placeholders (the filled copy is not kept in the repo).
 // Health check: open https://<worker>/?check=<room>
 const ROOM = '__ROOM__';
 const VAPID = __VAPID__; // {jwk:{kty,crv,x,y,d}, pub:'base64url'}
-const NOTION_DB = '__NOTION_DB__';
-const NOTION_PAGE = '__NOTION_PAGE__';
-const AUTHORS = __AUTHORS__; // Notion author name -> 'him' | 'her'
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const ORIGIN = 'https://mrwasp7.github.io';
 const CRON = '*/5 * * * *';
@@ -161,38 +157,10 @@ async function flight(now, minGap) {
   }
 }
 
-// ----- Our Daily Word: only who, when, which passage and a link leave Notion -----
-const plain = p => ((p && (p.title || p.rich_text)) || []).map(x => x.plain_text).join('').trim();
-async function journal(token) {
-  const r = await fetch('https://api.notion.com/v1/databases/' + NOTION_DB + '/query', {method: 'POST', headers: {Authorization: 'Bearer ' + token, 'Notion-Version': '2022-06-28', 'Content-Type': 'application/json'}, body: JSON.stringify({page_size: 20, sorts: [{timestamp: 'created_time', direction: 'descending'}]})});
-  if (!r.ok) throw new Error('Notion ' + r.status);
-  return (await r.json()).results.map(e => {
-    const p = e.properties, made = Date.parse(e.created_time);
-    return {id: e.id.replace(/-/g, ''), w: AUTHORS[(p.Author && p.Author.select || {}).name], ref: (plain(p.Entry) || plain(p.Scripture)).slice(0, 60), url: e.url,
-      date: ((p.Date && p.Date.date || {}).start || e.created_time).slice(0, 10), made, edited: Date.parse(e.last_edited_time),
-      full: ['1 · Apply It', '2 · Correlations', '3 · Etymology'].some(k => plain(p[k]))};
-  }).filter(e => e.w && e.ref && e.full);
-}
-async function word(now, token) {
-  if (!token) return;
-  const all = await journal(token), next = {url: NOTION_PAGE};
-  for (const w of ['him', 'her']) { const e = all.filter(x => x.w === w).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.made - a.made)[0]; if (e) next[w] = {ref: e.ref, date: e.date, url: e.url}; }
-  const had = await db('GET', '/word');
-  // Firebase returns keys sorted, so compare field by field
-  const same = had && ['him', 'her'].every(w => ['ref', 'date', 'url'].every(k => (had[w] || {})[k] === (next[w] || {})[k]));
-  if (!same) await db('PUT', '/word', next);
-  if (!(await db('GET', '/wordann'))) { await db('PUT', '/wordann', Object.assign({start: now}, Object.fromEntries(all.map(e => [e.id, now])))); return; } // first run: nothing is news
-  for (const e of all) {
-    if (now - e.made > 36 * HOUR || now - e.edited < 3 * MIN) continue; // wait until they have stopped typing
-    if (await claim('/wordann/' + e.id)) await pushTo(other(e.w), {title: nick(e.w) + ' ' + HEART[e.w], body: 'Our Daily Word: ' + e.ref + ' 📖'});
-  }
-}
-
-async function check(token) {
+async function check() {
   const out = [], t = async (n, f) => { try { out.push('✅ ' + n + ': ' + await f()); } catch (e) { out.push('❌ ' + n + ': ' + e.message); } };
   await t('Database', async () => { const c = await currentTrip(); if (!c) throw new Error('no trip yet'); return c.t.title; });
   for (const w of ['him', 'her']) await t('Notifications for ' + w, async () => { const n = Object.keys((await db('GET', '/push/' + w)) || {}).length; if (!n) throw new Error('no phones'); return n + ' device(s)'; });
-  await t('Notion', async () => { if (!token) throw new Error('NOTION_TOKEN secret is missing'); return (await journal(token)).length + ' recent entries'; });
   await t('5-minute timer', async () => { const k = await db('GET', '/tick'); if (!k) throw new Error('has not run yet'); const m = Math.round((Date.now() - k) / MIN); if (m > 12) throw new Error('last ran ' + m + ' min ago'); return 'ran ' + m + ' min ago'; });
   for (const [n, u] of Object.entries(FEEDS)) await t('Flight data ' + n, async () => { await ask(u + 'AAL1'); return 'reachable'; });
   return out.join('\n');
@@ -202,11 +170,11 @@ const cors = {'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Metho
 const clip = (s, n) => String(s || '').slice(0, n);
 
 export default {
-  async fetch(req, env = {}) {
+  async fetch(req) {
     if (req.method === 'OPTIONS') return new Response(null, {headers: cors});
     if (req.method !== 'POST') {
       if (new URL(req.url).searchParams.get('check') !== ROOM) return new Response('ok', {headers: cors});
-      return new Response(await check(env.NOTION_TOKEN), {headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}});
+      return new Response(await check(), {headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}});
     }
     let j; try { j = JSON.parse(await req.text()); } catch (e) { return new Response('bad json', {status: 400, headers: cors}); }
     if (j.room !== ROOM) return new Response('no', {status: 403, headers: cors});
@@ -215,9 +183,9 @@ export default {
     if (j.to !== 'him' && j.to !== 'her') return new Response('no', {status: 403, headers: cors});
     return json({sent: await pushTo(j.to, {title: clip(j.title, 80), body: clip(j.body, 200)})});
   },
-  async scheduled(ev, env = {}) {
+  async scheduled(ev) {
     if (ev.cron && ev.cron !== CRON) return; // ignore the first trip's old twice-a-day trigger
     const now = Date.now();
-    for (const job of [() => db('PUT', '/tick', now), () => notes(now), () => flight(now, 25000), () => word(now, env.NOTION_TOKEN)]) { try { await job(); } catch (e) { console.log(e.message); } }
+    for (const job of [() => db('PUT', '/tick', now), () => notes(now), () => flight(now, 25000)]) { try { await job(); } catch (e) { console.log(e.message); } }
   }
 };

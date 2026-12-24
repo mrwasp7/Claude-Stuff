@@ -3,8 +3,8 @@
   "short_name": "Us",
   "display": "standalone",
   "scope": "./",
-  "background_color": "#fbf6ef",
-  "theme_color": "#fbf6ef",
+  "background_color": "#f7f1ea",
+  "theme_color": "#f7f1ea",
   "icons": [
     {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}

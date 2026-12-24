@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Until you're here</title>
-<meta name="theme-color" content="#fbf6ef">
+<meta name="theme-color" content="#f7f1ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,23 +14,24 @@
 <meta name="apple-mobile-web-app-title" content="Us">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#fbf6ef,#1a1512);--card:light-dark(#fffdf9,#241d19);--line:light-dark(#efe5d8,#382d26);
-  --ink:light-dark(#2b211b,#f4ece4);--soft:light-dark(#6f6157,#b9aa9d);
-  --p:light-dark(#7a4cc2,#b48ef2);--o:light-dark(#ec7424,#ff9e57);
-  --pt:light-dark(#f1eafb,#2e2440);--ot:light-dark(#fdeee2,#3a281c);
+  --bg:light-dark(#f7f1ea,#000);--card:light-dark(#fff,#15110f);--line:light-dark(#eadfd3,#362b25);
+  --ink:light-dark(#140c08,#fff);--soft:light-dark(#5a4a40,#c4b6aa);
+  --p:light-dark(#6428cf,#b993ff);--o:light-dark(#cc4a00,#ff9142);
+  --pt:light-dark(#e6d9ff,#33215c);--ot:light-dark(#ffdcc2,#55290d);
+  --ps:#6a2be0;--os:#f0640a;--duo:linear-gradient(120deg in oklab,var(--ps) 15%,var(--os) 85%);
   --nav:calc(62px + env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;--me:var(--p);--them:var(--o);--met:var(--pt);--themt:var(--ot)}
-body.her{--me:var(--o);--them:var(--p);--met:var(--ot);--themt:var(--pt)}
+body{margin:0;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;--me:var(--p);--them:var(--o);--met:var(--pt);--themt:var(--ot);--mes:var(--ps);--onme:#fff;--thems:var(--os);--onthem:#1c0b00}
+body.her{--me:var(--o);--them:var(--p);--met:var(--ot);--themt:var(--pt);--mes:var(--os);--onme:#1c0b00;--thems:var(--ps);--onthem:#fff}
 h2{font-size:19px;font-weight:800;margin:0}
 p{margin:0}
 .sub{color:var(--soft);font-size:14px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 a{color:inherit}
-.card{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:24px;padding:18px}
+.card{background:var(--card);border:1px solid light-dark(transparent,var(--line));border-radius:24px;padding:18px;box-shadow:0 6px 22px rgba(20,8,0,.14)}
 .card+.card{margin-top:12px}
 
 /* photo backdrop */
@@ -38,49 +39,60 @@ a{color:inherit}
 #bd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity 1.6s}
 #bd img.on{opacity:1}
 #bd::after{content:"";position:absolute;inset:0;transition:background .4s}
-body.pics #bd::after{background:linear-gradient(rgba(0,0,0,.42),transparent 24%,transparent 50%,rgba(0,0,0,.35))}
-body.pics:not(.on-home) #bd::after{background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+body.pics #bd::after{background:linear-gradient(rgba(0,0,0,.55),transparent 24%,transparent 50%,rgba(0,0,0,.4))}
+body.pics:not(.on-home) #bd::after{background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.28) 22%);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 
 main{position:relative;z-index:1;max-width:520px;min-height:100dvh;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(var(--nav) + 16px);display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:8px;padding:4px 2px 12px}
-#greet{font-size:24px;font-weight:900;line-height:1.1;margin:0;flex:1}
-body.pics.on-home #greet{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+#greet{font-size:26px;letter-spacing:-.01em;font-weight:900;line-height:1.1;margin:0;flex:1}
+body.pics #greet{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--card);color:var(--soft);white-space:nowrap}
 .pill i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.5}
-.pill.on{background:var(--themt);color:var(--them)}
+.pill.on{background:var(--thems);color:var(--onthem)}
 .pill.on i{opacity:1;animation:beat 1.4s infinite}
 @keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.5)}60%{transform:scale(.9)}}
 #gear{position:relative;width:44px;height:44px;margin:-5px -6px -5px 0;display:grid;place-items:center}
 #gear svg{width:22px;height:22px}
-body.pics.on-home #gear{color:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
-.dot::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--them);top:6px;right:6px}
+body.pics #gear{color:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.dot::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--thems);border:2px solid var(--card);top:5px;right:5px}
 
-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line)}
 nav button{position:relative;flex:1;max-width:130px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--soft)}
 nav svg,#gear svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav svg{width:24px;height:24px}
+nav svg{width:27px;height:27px;transition:transform .15s}
+nav button:active svg{transform:scale(.86)}
 nav button.sel{color:var(--me)}
-nav button.sel svg{fill:var(--met)}
-nav .dot::after{right:calc(50% - 18px);top:8px}
+nav button.sel svg{fill:var(--met);stroke-width:2.6}
+nav .dot::after{right:calc(50% - 20px);top:5px}
+nav [data-n]::after{content:attr(data-n);box-sizing:border-box;position:absolute;top:3px;left:calc(50% + 4px);min-width:21px;height:21px;padding:0 5px;border-radius:99px;border:2px solid var(--card);background:var(--thems);color:var(--onthem);font-size:12px;font-weight:900;line-height:17px;text-align:center;animation:pop .35s}
 
 .page{display:none;flex:1;flex-direction:column}
-.page.on{display:flex}
+.page.on{display:flex;animation:pg .22s ease-out}
+@keyframes pg{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes bump{40%{transform:scale(1.25)}}
+.pop{animation:pop .35s}.bump{animation:bump .3s}
 
 /* home */
 #pg-home{justify-content:flex-end}
 #hero{text-align:center;padding:14px 14px 12px}
-#hero.soon{box-shadow:0 0 0 3px var(--o),0 0 40px color-mix(in srgb,var(--p) 45%,transparent)}
-#cap{font-weight:800;font-size:18px}
+#hero.soon{border:4px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--duo) border-box}
+#cap{font-weight:900;font-size:19px}
 #cap.lg{font-size:30px;font-weight:900;line-height:1.15;padding:8px 0}
 #digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
-#digits b{display:block;font-size:clamp(38px,12.5vw,58px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-#digits div:nth-child(odd) b{color:var(--p)}#digits div:nth-child(even) b{color:var(--o)}
-#digits span{font-size:13px;color:var(--soft);font-weight:700}
+#digits b{display:block;font-size:clamp(34px,11.2vw,52px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#digits{gap:6px!important}
+#digits div{border-radius:16px;padding:11px 0 7px;background:var(--ps);color:#fff}#digits div:nth-child(even){background:var(--os);color:#1c0b00}
+#digits span{font-size:13px;font-weight:800}
 #clocks{font-size:13px;color:var(--soft);font-weight:700;margin-top:10px}
 #fl .top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800}
 #fl .top a{color:var(--soft);font-weight:700}
-.track{position:relative;height:6px;border-radius:9px;background:var(--line);margin:20px 12px 12px}
-.track .fill{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,var(--p),var(--o))}
+#bdadd{align-self:flex-end;margin-bottom:auto;min-height:44px;min-width:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;background:rgba(0,0,0,.6);color:#fff}
+#bdadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bdadd span{display:none}#bdadd.empty{align-self:center;margin:auto;padding:0 20px;min-height:52px;background:var(--duo)}#bdadd.empty span{display:inline}
+#hero{margin-top:12px}
+.track{position:relative;height:8px;border-radius:9px;background:var(--line);margin:20px 12px 12px}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--duo)}
 .track .pl{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--card);border:3px solid var(--tc);transition:left 1s}
 .ends{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .ends small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
@@ -92,13 +104,8 @@ nav .dot::after{right:calc(50% - 18px);top:8px}
 #steps button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--soft);padding:4px 0;line-height:1.1}
 #steps em{font-style:normal;font-size:19px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--line);filter:grayscale(1);opacity:.6}
 #steps .done em{background:var(--tt);filter:none;opacity:1}
-#steps .cur{color:var(--tc)}#steps .cur em{background:var(--tc)}
+#steps .cur{color:var(--tc)}#steps .cur em{background:var(--tc);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--tc)}
 #steps button:disabled{cursor:default}
-#word{display:flex;align-items:center;gap:8px;padding:10px 12px}
-#word a{display:block;text-decoration:none}
-#word .j{font-size:24px;width:40px;height:44px;display:grid;place-items:center;flex:none}
-#word .e{flex:1;border-radius:14px;padding:7px 11px;background:var(--t);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#word .e small{display:block;font-size:13px;font-weight:700;color:var(--c)}
 
 /* us */
 #pg-us{gap:12px}#pg-us .card+.card{margin-top:0}
@@ -118,20 +125,20 @@ nav .dot::after{right:calc(50% - 18px);top:8px}
 
 /* send */
 #send .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
-#send .btns button{background:var(--met);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;transition:transform .12s}
+#send .btns button{background:var(--mes);color:var(--onme);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;transition:transform .12s}
 #send .btns button:active{transform:scale(.94)}
 #send .btns em{font-style:normal;font-size:28px;line-height:1.1}
-#send .btns small{font-size:13px;color:var(--soft);font-weight:700}
+#send .btns small{font-size:13px;font-weight:800;background:var(--card);color:var(--ink);border-radius:99px;padding:3px 11px;margin-top:5px}
 
 /* notes */
-.tabs{display:flex;gap:6px;margin:0 0 12px;background:var(--line);padding:4px;border-radius:999px}
+.tabs{display:flex;gap:6px;margin:0 0 12px;background:var(--card);padding:4px;border-radius:999px}
 .tabs button{flex:1;padding:9px;border-radius:999px;font-weight:800;font-size:14px;color:var(--soft);min-height:40px}
-.tabs button.sel{background:var(--card);color:var(--me)}
+.tabs button.sel{background:var(--mes);color:var(--onme)}
 .nlist{display:grid;gap:8px}
 .note{display:flex;align-items:center;gap:12px;text-align:start;width:100%;padding:12px;border-radius:16px;border:1px solid var(--line);min-height:56px}
 .note em{font-style:normal;font-size:22px;width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--line)}
-.note.open em{background:var(--themt)}
-.note.new{border-color:var(--them);box-shadow:0 0 0 2px var(--themt)}
+.note.open em{background:var(--themt)}.note.new em{background:var(--thems)}
+.note.new{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--duo) border-box}
 .note b{display:block;font-size:15px}
 .note span{font-size:13px;color:var(--soft)}
 .note .r{margin-inline-start:auto;font-size:13px;font-weight:800;color:var(--them);white-space:nowrap}
@@ -146,8 +153,7 @@ textarea{min-height:84px;resize:vertical}
 /* list */
 #addf{display:flex;gap:8px;margin-top:0}
 #addf input{margin:0}
-.btn{background:var(--me);color:#fff;border-radius:14px;padding:0 16px;font-weight:800;min-height:46px;white-space:nowrap}
-body.her .btn{color:#2b1608}
+.btn{background:var(--mes);color:var(--onme);border-radius:14px;padding:0 16px;font-weight:800;min-height:46px;white-space:nowrap}
 #items{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px}
 #items li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 #items li:last-child{border:0}
@@ -160,12 +166,13 @@ body.her .btn{color:#2b1608}
 .empty{color:var(--soft);font-size:14px;padding:6px 0}
 
 
-.ghost{border:1.5px solid var(--me);color:var(--me);border-radius:14px;padding:0 14px;min-height:44px;font-weight:800}
+.ghost{border:2px solid var(--me);color:var(--me);border-radius:14px;padding:0 14px;min-height:44px;font-weight:800}
 
 /* trips */
 .trip .t{font-size:21px!important;font-weight:900!important;background:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:6px!important}
 .trip .stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.trip .stats span{background:var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800}
+.trip .stats span:nth-child(even){background:var(--ot)}
+.trip .stats span{background:var(--pt);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800}
 .ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
 .ph button,.ph label{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line);padding:0;display:grid;place-items:center;font-size:28px;color:var(--soft);cursor:pointer}
 .ph label{border:2px dashed var(--soft);background:none}
@@ -180,7 +187,12 @@ body.her .btn{color:#2b1608}
 .trip .li{padding:5px 0;overflow-wrap:anywhere}.trip .li b{color:var(--c)}
 
 /* settings + viewer */
-#sheet .box{text-align:start}
+#sheet .box,#album .box{text-align:start}
+.sw{display:flex;justify-content:space-between;align-items:center;min-height:52px;margin:10px 0;font-weight:800;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:99px;background:var(--soft);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--mes)}.sw input:checked::after{transform:translateX(20px)}
+#album .ph{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sheet .g{padding:14px 0;border-top:1px solid var(--line)}
 #sheet .g:first-of-type{border:0}
 #sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
@@ -226,6 +238,7 @@ body.her .btn{color:#2b1608}
   </header>
 
   <div class="page on" id="pg-home">
+    <button id="bdadd" aria-label="Backdrop photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="15.500" cy="9" r="1.300"/></svg><span>Add backdrop photos</span></button>
     <section class="card" id="hero">
       <p id="cap"></p>
       <div id="digits">
@@ -242,7 +255,6 @@ body.her .btn{color:#2b1608}
       <p id="flsrc" hidden>Live data: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a></p>
       <div id="steps" hidden></div>
     </section>
-    <section class="card" id="word" hidden></section>
   </div>
 
   <div class="page" id="pg-us">
@@ -254,9 +266,9 @@ body.her .btn{color:#2b1608}
           <clipPath id="cr"><rect x="50" y="0" width="50" height="92"/></clipPath>
           <path id="hp" d="M50 88C20 66 3 50 3 28 3 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 25 10 25 25 0 22-17 38-47 60z"/>
         </defs>
-        <use href="#hp" style="fill:var(--line)"/>
-        <use href="#hp" class="hl" clip-path="url(#cl)" style="fill:var(--p)" opacity="0"/>
-        <use href="#hp" class="hr" clip-path="url(#cr)" style="fill:var(--o)" opacity="0"/>
+        <use href="#hp" clip-path="url(#cl)" style="fill:var(--pt)"/><use href="#hp" clip-path="url(#cr)" style="fill:var(--ot)"/>
+        <use href="#hp" class="hl" clip-path="url(#cl)" style="fill:var(--ps)" opacity="0"/>
+        <use href="#hp" class="hr" clip-path="url(#cr)" style="fill:var(--os)" opacity="0"/>
         <use href="#hp" style="fill:none;stroke:var(--soft)" stroke-width="1.5" stroke-opacity=".35"/>
       </svg>
       </button>
@@ -311,9 +323,16 @@ body.her .btn{color:#2b1608}
   <a class="btn" style="display:grid;place-items:center;text-decoration:none;margin:16px 0 10px" href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Play our song</a>
   <button class="ghost" style="width:100%" id="fclose">Close</button>
 </div></div>
+<div class="ov" id="album"><div class="box">
+  <h2>Backdrop</h2>
+  <div id="bdgrid"></div>
+  <label class="sw">Include trip photos<input type="checkbox" id="bdtrips"></label>
+  <button class="btn" id="aclose">Done</button>
+</div></div>
 <div class="ov" id="view"><img id="vimg" alt=""><div class="row"><button id="vrm">Remove</button><button id="vclose">Close</button></div></div>
 <div class="ov" id="sheet"><div class="box">
   <div class="g" id="notif"><h2 id="nh">Notifications</h2><div id="nbody"></div></div>
+  <div class="g"><h2>Backdrop</h2><div class="row"><button class="ghost" id="bdset">Photos</button></div></div>
   <div class="g"><h2>Our song</h2><div class="row">
     <a href="https://open.spotify.com/search/to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Spotify</a>
     <a href="https://music.apple.com/us/search?term=to%20be%20loved%20by%20you%20emily%20king" target="_blank" rel="noopener">Apple Music</a>
@@ -326,7 +345,7 @@ body.her .btn{color:#2b1608}
 <script>
 {
 // ===== Settings =====
-const VERSION = '2'; // keep in step with version.txt so open phones pick up new releases
+const VERSION = '3'; // keep in step with version.txt so open phones pick up new releases
 const DB = 'https://jw-countdown-default-rtdb.firebaseio.com';
 const WORKER = 'https://jw-push.mrwasp7.workers.dev'; // push relay (Cloudflare Worker)
 const VAPID_PUB = 'BGxzLdofDFhDG852qgjBzjkVMk-tDGD38PD_RuYSqgaskCRhX9WtLpQ14O1kv60G_yZg-Bfcdf-a4691uZmknVQ';
@@ -510,17 +529,19 @@ function watchStages() {
   }
 }
 
-// ===== Our Daily Word (kept in Notion; the relay fills in who posted what) =====
-let wordKey = '';
-function renderWord() {
-  const w = get('/word'), k = JSON.stringify(w || 0) + fmt(Date.now(), ZONE.him, {day: 'numeric'}); if (k === wordKey) return; wordKey = k;
-  $('word').hidden = !w; if (!w) return;
-  const ok = u => /^https:\/\/(www\.notion\.so|app\.notion\.com)\//.test(u || '') ? esc(u) : '#';
-  $('word').innerHTML = '<a class="j" href="' + ok(w.url) + '" target="_blank" rel="noopener" aria-label="Open Our Daily Word">📖</a>' + ['him', 'her'].filter(x => w[x]).map(x => {
-    const e = w[x], days = Math.round((Date.parse(new Date(Date.now()).toLocaleDateString('en-CA', {timeZone: ZONE[x]})) - Date.parse(e.date)) / DAY);
-    const when = days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : fmt(Date.parse(e.date), 'UTC', {month: 'short', day: 'numeric'});
-    return '<a class="e" style="--c:' + col(x) + ';--t:' + tint(x) + '" href="' + ok(e.url) + '" target="_blank" rel="noopener"><small>' + when + '</small>' + esc(e.ref) + '</a>';
-  }).join('');
+// ===== Badges =====
+function badge(p, n, dot) {
+  const b = document.querySelector('nav [data-p=' + p + ']'), v = n > 99 ? '99+' : n ? String(n) : '';
+  if ((b.dataset.n || '') !== v) { if (v) b.dataset.n = v; else delete b.dataset.n; }
+  b.classList.toggle('dot', !v && !!dot);
+}
+let theyHold = false;
+function badgeUs() {
+  const k = 'ttb-us-' + who, ev = get('/events') || {}; if (!loaded) return;
+  let newest = 0, n = 0, since = lget(k); for (const id in ev) if (ev[id] && ev[id].f !== who && ev[id].t > newest) newest = ev[id].t;
+  if (since === null || (page === 'us' && visible && +since < newest)) lset(k, since = String(newest));
+  for (const id in ev) if (ev[id] && ev[id].f !== who && ev[id].t > +since) n++;
+  badge('us', n, theyHold && page !== 'us');
 }
 
 // ===== Presence =====
@@ -574,7 +595,7 @@ function holdTick() {
   $('holdmsg').textContent = both ? 'Holding hands 💜🧡' : holding ? 'Waiting for ' + presName + '…' : them ? presName + ' is holding on' : 'Hold together';
   $('holdmsg').style.color = them && !holding ? col(other()) : '';
   const tot = heldTotal(); $('heldtot').textContent = tot > 0 ? dur(tot) : '';
-  document.querySelector('nav [data-p=us]').classList.toggle('dot', them && page !== 'us');
+  if (them !== theyHold) { theyHold = them; badgeUs(); }
 }
 listeners.push(() => { const h = +get('/held/' + who) || 0; if (h > heldLocal) heldLocal = h; });
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
@@ -583,6 +604,7 @@ function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) 
 const greetKind = () => { const h = +fmt(Date.now(), ZONE[who], {hour: 'numeric', hourCycle: 'h23'}); return h >= 4 && h < 12 ? 'gm' : h >= 12 && h < 18 ? 'ga' : 'gn'; };
 document.querySelectorAll('#send [data-k]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.k === 'greet' ? greetKind() : b.dataset.k;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   write('PUT', '/events/' + key(), {f: who, k, t: TS}); queueLove(k);
   hearts(col(who), k === 'ym' ? 12 : 7); if (GROUP[k] === 'greet') floats(KIND[k][0], 6); buzz(10);
 }));
@@ -600,8 +622,9 @@ function renderEvents() {
   }
   if (loaded) seeded = true;
   const lab = n => '💜 ' + c.him[n] + '  🧡 ' + c.her[n];
-  $('cg').textContent = lab('greet'); $('ch').textContent = lab('hug'); $('ct').textContent = lab('think');
-  $('cw').textContent = !lastYm ? 'Start it' : (rally > 1 ? '×' + rally + ' · ' : '') + (lastYm.f !== who ? 'your turn' : who === 'him' ? 'her turn' : 'his turn');
+  const put = (id, v) => { const el = $(id); if (el.textContent === v) return; const had = el.textContent; el.textContent = v; if (had) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } };
+  put('cg', lab('greet')); put('ch', lab('hug')); put('ct', lab('think')); badgeUs();
+  put('cw', !lastYm ? 'Start it' : (rally > 1 ? '×' + rally + ' · ' : '') + (lastYm.f !== who ? 'your turn' : who === 'him' ? 'her turn' : 'his turn'));
 }
 
 // ===== Love notes for the current trip =====
@@ -624,7 +647,7 @@ function renderReadNotes(fromTick) {
     const at = unlock(sl, who), open = Date.now() >= at, n = notes[sl.id], has = !!(n && n.x && n.x.trim());
     return {sl, at, open, has, unread: open && has && !readSet.has(noteKey(sl.id, n))};
   });
-  document.querySelector('nav [data-p=notes]').classList.toggle('dot', rows.some(r => r.unread));
+  badge('notes', rows.filter(r => r.unread).length);
   const k = cur() + who + rows.map(r => [r.open, r.has, r.unread, r.open ? '' : until(r.at)].join()).join('|');
   if (fromTick && k === readKey) return; readKey = k;
   $('nread').innerHTML = rows.map(r => {
@@ -719,8 +742,8 @@ async function putImg(k, id, data) {
   const r = await fetch(imgUrl(k, id), {method: 'PUT', body: JSON.stringify(data)}); if (!r.ok) throw 0;
 }
 let uploading = false;
-async function addPhotos(files, tid) {
-  if (uploading) return; uploading = true; let ok = 0;
+async function addPhotos(files, tid, bd) { // tid: the trip they belong to; bd: added just for the backdrop
+  if (uploading) return; uploading = true; let ok = 0, fresh = null;
   const list = [...files], lab = () => document.querySelectorAll('.ph label span').forEach(s => s.textContent = uploading ? ok + 1 + '/' + list.length : '+');
   for (const f of list) {
     if (ok < list.length) lab();
@@ -728,17 +751,20 @@ async function addPhotos(files, tid) {
     try {
       const im = await loadImg(src), id = key();
       await putImg('f', id, shrink(im, 1600, .8)); await putImg('t', id, shrink(im, 260, .7));
-      if (await write('PUT', '/photos/' + id, {by: who, trip: tid, t: TS})) ok++;
+      if (await write('PUT', '/photos/' + id, Object.assign({by: who, t: TS}, tid && {trip: tid}, bd && {bd: true}))) { ok++; fresh = id; }
     } catch (e) {}
     URL.revokeObjectURL(src);
   }
   uploading = false; lab();
+  if (fresh && backdrop().includes(fresh)) { deck.push(fresh); nextPhoto(); } // show the new one straight away
   toast(ok === list.length ? ok + (ok === 1 ? ' photo added' : ' photos added') : ok + ' of ' + list.length + ' added — try the rest again', col(who));
 }
-// shuffling backdrop
+// shuffling backdrop: photos added for it, plus trip photos unless that is switched off
+const tripsToo = () => get('/bdtrips') !== false;
+const backdrop = () => { const p = get('/photos') || {}; return Object.keys(p).filter(id => p[id] && (p[id].bd || tripsToo())); };
 let deck = [], shown = null, bdBusy = false, bdAt = 0; const bd = $('bd').children;
 async function nextPhoto() {
-  const ids = Object.keys(get('/photos') || {});
+  const ids = backdrop();
   document.body.classList.toggle('pics', !!ids.length && !!shown);
   if (!ids.length) { for (const i of bd) i.classList.remove('on'); shown = null; return; }
   if (bdBusy || !visible || (ids.length === 1 && shown === ids[0])) return;
@@ -757,7 +783,23 @@ async function nextPhoto() {
   bdBusy = false;
 }
 setInterval(nextPhoto, 10000);
-listeners.push(() => { const p = get('/photos') || {}; if (shown ? !p[shown] : Object.keys(p).length && Date.now() - bdAt > 1500) nextPhoto(); });
+listeners.push(() => { const ids = backdrop(); if (shown ? !ids.includes(shown) : ids.length && Date.now() - bdAt > 1500) nextPhoto(); });
+let albumKey = '';
+function fillThumbs(root) { root.querySelectorAll('[data-ph]').forEach(async b => { const u = await thumb(b.dataset.ph); if (u) { const i = new Image(); i.alt = ''; i.src = u; b.replaceChildren(i); } }); }
+function renderAlbum() {
+  const p = get('/photos') || {}, ids = Object.keys(p).filter(id => p[id] && p[id].bd).sort();
+  $('bdadd').classList.toggle('empty', loaded && !backdrop().length);
+  $('bdtrips').checked = tripsToo();
+  if (uploading || !$('album').classList.contains('on')) return;
+  const k = ids.join(); if (k === albumKey) return; albumKey = k;
+  $('bdgrid').innerHTML = photoGrid(ids); fillThumbs($('bdgrid'));
+}
+const openAlbum = () => { $('sheet').classList.remove('on'); $('album').classList.add('on'); albumKey = null; renderAlbum(); };
+$('bdadd').onclick = $('bdset').onclick = openAlbum;
+$('aclose').onclick = () => $('album').classList.remove('on');
+$('bdtrips').onchange = e => write('PUT', '/bdtrips', e.target.checked);
+$('bdgrid').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) viewPhoto(b.dataset.ph); });
+$('bdgrid').addEventListener('change', e => { if (e.target.files && e.target.files.length) addPhotos(e.target.files, null, true).then(() => { albumKey = null; renderAlbum(); }); });
 let vid = null, vArm = false;
 async function viewPhoto(id) {
   const b = await imgBlob('f', id); if (!b) return;
@@ -799,10 +841,10 @@ function renderTrips() {
       + (nrows.length ? '<details' + (openD.has(id + 'n') ? ' open' : '') + ' data-d="' + esc(id) + 'n"><summary>Love notes</summary><div class="nlist">' + nrows.map(r => '<button class="note" data-w="' + r.w + '" data-s="' + esc(r.s) + '"><em style="background:' + tint(r.w) + '">' + heartOf(r.w) + '</em><div><b>' + esc(r.l) + '</b></div></button>').join('') + '</div></details>' : '')
       + (items.length ? '<details' + (openD.has(id + 'l') ? ' open' : '') + ' data-d="' + esc(id) + 'l"><summary>To do</summary>' + items.map(x => '<p class="li" style="--c:' + col(x.by) + '"><b>' + (x.d ? '✓' : '○') + '</b> ' + esc(x.x) + '</p>').join('') + '</details>' : '')
       + '</section>';
-  }).join('') + '<section class="card trip" data-id=""><h2>More of us</h2>' + photoGrid(Object.keys(ph).filter(p => ph[p] && !(get('/trips') || {})[ph[p].trip]).sort()) + '</section>';
+  }).join('') + '<section class="card trip" data-id=""><h2>More of us</h2>' + photoGrid(Object.keys(ph).filter(p => ph[p] && !ph[p].bd && !(get('/trips') || {})[ph[p].trip]).sort()) + '</section>';
   if (html === tripsKey) return; tripsKey = html;
   $('pg-trips').innerHTML = html;
-  document.querySelectorAll('#pg-trips [data-ph]').forEach(async b => { const u = await thumb(b.dataset.ph); if (u) { const i = new Image(); i.alt = ''; i.src = u; b.replaceChildren(i); } });
+  fillThumbs($('pg-trips'));
 }
 const openD = new Set();
 const photoGrid = ids => '<div class="ph">' + ids.map(p => '<button data-ph="' + esc(p) + '" aria-label="Open photo"></button>').join('') + '<label><span>+</span><input type="file" accept="image/*" multiple aria-label="Add photos"></label></div>';
@@ -819,6 +861,11 @@ $('pg-trips').addEventListener('change', e => {
 });
 $('pg-trips').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('t')) e.target.blur(); });
 // keep the hand-holding total as it stood when a trip ended
+let tidied = false;
+function tidy() { // clear what a retired feature left in the shared data
+  if (!loaded || tidied) return; tidied = true;
+  for (const k of ['/word', '/wordann']) if (get(k) !== undefined) write('DELETE', k);
+}
 function snapHeld() { if (!loaded) return; for (const [id, t] of sortedTrips()) if (ended(t) && get(td(id) + '/held') === undefined) write('PUT', td(id) + '/held', Math.round(heldTotal())); }
 
 // ===== Pages =====
@@ -827,7 +874,7 @@ function go(p) {
   page = p; document.body.classList.toggle('on-home', p === 'home');
   document.querySelectorAll('.page').forEach(x => x.classList.toggle('on', x.id === 'pg-' + p));
   document.querySelectorAll('nav button').forEach(x => { x.classList.toggle('sel', x.dataset.p === p); x.setAttribute('aria-current', x.dataset.p === p ? 'page' : 'false'); });
-  window.scrollTo(0, 0); renderTrips(); holdTick();
+  window.scrollTo(0, 0); renderTrips(); holdTick(); badgeUs();
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.p)));
 $('gear').onclick = () => { renderNotif(); $('sheet').classList.add('on'); };
@@ -957,7 +1004,7 @@ function applyWho() {
   document.querySelectorAll('#pv [data-as]').forEach(b => b.classList.toggle('sel', b.dataset.as === who));
   stepKey = readKey = edKey = tripsKey = ''; loadRead(); renderAll(); tick();
 }
-function renderAll() { renderEvents(); watchStages(); renderWord(); buildEditors(); renderReadNotes(true); renderList(); renderTrips(); snapHeld(); }
+function renderAll() { renderEvents(); watchStages(); buildEditors(); renderReadNotes(true); renderList(); renderTrips(); renderAlbum(); snapHeld(); tidy(); }
 listeners.push(() => { runSetup(); renderAll(); tick(); });
 $('pv').hidden = LIVE;
 document.querySelectorAll('#pv [data-as]').forEach(b => b.addEventListener('click', () => { holding = false; who = b.dataset.as; lset('ttb-as', who); presName = tripName = nameOf(other()); wasOn = null; applyWho(); beat(); }));
